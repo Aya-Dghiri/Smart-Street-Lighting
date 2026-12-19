@@ -1,0 +1,17 @@
+# Fichiers d'environnement et secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# D‚pendances
+**/node_modules/
+
+# Sauvegardes locales
+*.bak
+server.backup.js
+
+# Fichier temporaire … v‚rifier
+hashes.txt
