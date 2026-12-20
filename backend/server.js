@@ -1321,13 +1321,57 @@ mqttClient.on("connect", () => {
 });
 
 // Réception, validation et enregistrement des mesures.
-mqttClient.on("message", async (topic, message) => {
-  try {
-    const payload = JSON.parse(message.toString());
+const telemetryProcessingQueues = new Map();
 
+mqttClient.on("message", (topic, message) => {
+  const receivedAt = new Date();
+
+  let payload;
+
+  try {
+    payload = JSON.parse(message.toString());
+  } catch (error) {
+    console.error("Invalid MQTT JSON:", error.message);
+    return;
+  }
+
+  if (
+    !payload ||
+    typeof payload.deviceId !== "string" ||
+    !payload.deviceId.trim()
+  ) {
+    console.error("MQTT message rejected: missing deviceId");
+    return;
+  }
+
+  const deviceId = payload.deviceId;
+  const previous = telemetryProcessingQueues.get(deviceId) || Promise.resolve();
+
+  const current = previous
+    .catch(() => {})
+    .then(() => processTelemetryMessage(topic, payload, receivedAt));
+
+  telemetryProcessingQueues.set(deviceId, current);
+
+  current.then(
+    () => {
+      if (telemetryProcessingQueues.get(deviceId) === current) {
+        telemetryProcessingQueues.delete(deviceId);
+      }
+    },
+    (error) => {
+      console.error("MQTT queue error:", error.message);
+
+      if (telemetryProcessingQueues.get(deviceId) === current) {
+        telemetryProcessingQueues.delete(deviceId);
+      }
+    }
+  );
+});
+
+async function processTelemetryMessage(topic, payload, receivedAt) {
+  try {
     if (
-      typeof payload.deviceId !== "string" ||
-      !payload.deviceId.trim() ||
       topic !== `${MQTT_PREFIX}/${payload.deviceId}/telemetry` ||
       !["real", "simulated"].includes(payload.source) ||
       typeof payload.luminosity !== "number" ||
@@ -1339,12 +1383,17 @@ mqttClient.on("message", async (topic, message) => {
       throw new Error("Invalid telemetry payload or topic");
     }
 
-    const receivedTimestamp = payload.timestamp
-      ? new Date(payload.timestamp)
-      : new Date();
+    const receivedTimestamp =
+      payload.timestamp == null
+        ? receivedAt
+        : new Date(payload.timestamp);
 
-    if (Number.isNaN(receivedTimestamp.getTime())) {
+    if (!Number.isFinite(receivedTimestamp.getTime())) {
       throw new Error("Invalid telemetry timestamp");
+    }
+
+    if (receivedTimestamp.getTime() > receivedAt.getTime()) {
+      throw new Error("Future telemetry timestamp rejected");
     }
 
     const device = await Device.findOne({
@@ -1356,9 +1405,18 @@ mqttClient.on("message", async (topic, message) => {
       return;
     }
 
-    const previousTelemetry = await Telemetry.findOne({
+    const duplicateTelemetry = await Telemetry.findOne({
       deviceId: payload.deviceId,
-      timestamp: { $lt: receivedTimestamp }
+      timestamp: receivedTimestamp
+    }).lean();
+
+    if (duplicateTelemetry) {
+      console.warn("Duplicate telemetry ignored:", payload.deviceId);
+      return;
+    }
+
+    const latestTelemetry = await Telemetry.findOne({
+      deviceId: payload.deviceId
     })
       .sort({ timestamp: -1 })
       .lean();
@@ -1375,9 +1433,28 @@ mqttClient.on("message", async (topic, message) => {
 
     console.log("Telemetry saved to MongoDB:", payload.deviceId);
 
+    const isStale =
+      receivedAt.getTime() - receivedTimestamp.getTime() >
+      OFFLINE_TIMEOUT;
+
+    if (
+      isStale ||
+      (latestTelemetry &&
+        receivedTimestamp.getTime() <=
+          new Date(latestTelemetry.timestamp).getTime())
+    ) {
+      console.warn(
+        "Delayed telemetry stored without updating device state:",
+        payload.deviceId
+      );
+      return;
+    }
+
+    const previousTelemetry = latestTelemetry;
+
     device.led = payload.led;
     device.status = "online";
-    device.lastSeen = receivedTimestamp;
+    device.lastSeen = receivedAt;
     device.source = payload.source;
 
     await device.save();
@@ -1403,10 +1480,7 @@ mqttClient.on("message", async (topic, message) => {
   } catch (error) {
     console.error("Telemetry processing error:", error.message);
   }
-});
-
-// Vérification périodique des horaires.
-// Utilise uniquement la dernière télémétrie réellement enregistrée.
+}
 setInterval(async () => {
   try {
     const cutoffTime = new Date(Date.now() - OFFLINE_TIMEOUT);

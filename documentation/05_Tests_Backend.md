@@ -1,183 +1,220 @@
-cd /d C:\Users\ayadg\Smart-Street-Lighting
-copy con documentation\05_Tests_Backend.md
+
 
 # 5. Tests et validation du backend
 
 ## 5.1. Introduction
 
-La phase de test constitue une ‚tape importante dans le d‚veloppement du systŠme Smart Street Lighting. Elle permet de v‚rifier le bon fonctionnement des fonctionnalit‚s d‚velopp‚es dans le backend, de d‚tecter les erreurs et de contr“ler le respect des rŠgles de s‚curit‚.
+La phase de test constitue une Ã©tape importante dans le dÃ©veloppement du systÃ¨me Smart Street Lighting. Elle permet de vÃ©rifier le fonctionnement des fonctionnalitÃ©s dÃ©veloppÃ©es dans le backend, de dÃ©tecter les erreurs et de contrÃ´ler le respect des rÃ¨gles de sÃ©curitÃ©.
 
-Les tests pr‚sent‚s dans cette section concernent principalement les API REST, l'authentification, la gestion des dispositifs, le traitement des alertes, les statistiques et la journalisation.
+Les tests prÃ©sentÃ©s dans cette section concernent principalement les API REST, l'authentification, la gestion des dispositifs, le traitement des alertes, les statistiques, la journalisation ainsi que la communication entre le backend, le broker MQTT et MongoDB.
 
-Les v‚rifications ont ‚t‚ r‚alis‚es dans un environnement local utilisant Node.js, MongoDB et un broker MQTT. Elles ne remplacent pas les essais sur les ‚quipements ESP32 physiques, qui seront effectu‚s lors de la phase d'int‚gration mat‚rielle.
+Les vÃ©rifications ont Ã©tÃ© rÃ©alisÃ©es le 19 dÃ©cembre 2026 dans un environnement local utilisant Node.js, MongoDB et un broker MQTT. Elles ne remplacent pas les essais sur les Ã©quipements ESP32 physiques, qui seront effectuÃ©s lors de la phase d'intÃ©gration matÃ©rielle.
 
 ## 5.2. Environnement de test
 
-Les tests du backend ont ‚t‚ r‚alis‚s avec les outils suivants :
+Les tests du backend ont Ã©tÃ© rÃ©alisÃ©s avec les outils suivants :
 
-- **Node.js** : ex‚cution du serveur backend.
-- **Express.js** : gestion des routes et des requˆtes HTTP.
-- **MongoDB** : stockage et consultation des donn‚es.
+- **Node.js** : exÃ©cution du serveur backend.
+- **Express.js** : gestion des routes et des requÃªtes HTTP.
+- **MongoDB** : stockage et consultation des donnÃ©es.
 - **MQTT** : communication avec le broker.
-- **Postman** : envoi de requˆtes HTTP et v‚rification des r‚ponses des API.
+- **Postman** : envoi de requÃªtes HTTP et vÃ©rification des rÃ©ponses des API.
 - **PowerShell** : automatisation d'une partie des tests fonctionnels.
+- **Client MQTT Node.js** : publication de messages de tÃ©lÃ©mÃ©trie pour vÃ©rifier le traitement cÃ´tÃ© backend.
 
-Le serveur backend est ex‚cut‚ localement et accessible … travers l'adresse suivante :
+Le serveur backend est exÃ©cutÃ© localement et accessible Ã  travers l'adresse suivante :
 
 `http://localhost:3000`
 
-Les tests utilisent des comptes et des dispositifs de test afin de v‚rifier les diff‚rents sc‚narios sans d‚pendre syst‚matiquement du mat‚riel physique.
+Les tests utilisent des comptes et des dispositifs temporaires afin de vÃ©rifier les diffÃ©rents scÃ©narios sans dÃ©pendre systÃ©matiquement du matÃ©riel physique.
 
-## 5.3. V‚rification du fonctionnement g‚n‚ral
+## 5.3. VÃ©rification du fonctionnement gÃ©nÃ©ral
 
-Avant les tests fonctionnels, plusieurs contr“les ont ‚t‚ r‚alis‚s afin de v‚rifier que les composants n‚cessaires au fonctionnement du backend ‚taient correctement configur‚s.
+Avant les tests fonctionnels, plusieurs contrÃ´les ont Ã©tÃ© rÃ©alisÃ©s afin de vÃ©rifier que les composants nÃ©cessaires au fonctionnement du backend Ã©taient correctement configurÃ©s.
 
-Les v‚rifications ont notamment port‚ sur :
+Les vÃ©rifications ont notamment portÃ© sur :
 
-- Le d‚marrage du serveur Node.js.
-- La connexion … MongoDB.
-- L'‚tablissement de la connexion avec le broker MQTT.
-- La disponibilit‚ des routes de l'application.
-- La validit‚ syntaxique des principaux fichiers JavaScript.
+- Le dÃ©marrage du serveur Node.js.
+- La connexion Ã  MongoDB.
+- L'Ã©tablissement de la connexion avec le broker MQTT.
+- La disponibilitÃ© des routes de l'application.
+- La validitÃ© syntaxique des principaux fichiers JavaScript.
 
-Les v‚rifications syntaxiques ont ‚t‚ r‚alis‚es avec la commande `node --check` sur les fichiers concern‚s. Les contr“les effectu‚s n'ont pas r‚v‚l‚ d'erreur syntaxique.
+Les vÃ©rifications syntaxiques ont Ã©tÃ© rÃ©alisÃ©es avec la commande `node --check` sur les fichiers concernÃ©s. Les contrÃ´les effectuÃ©s n'ont pas rÃ©vÃ©lÃ© d'erreur syntaxique.
 
-## 5.4. Tests automatis‚s des API REST
+## 5.4. Tests automatisÃ©s des API REST
 
-Un script PowerShell nomm‚ `smoke-test.ps1` a ‚t‚ d‚velopp‚ pour automatiser les principaux contr“les du backend.
+Un script PowerShell nommÃ© `smoke-test.ps1` a Ã©tÃ© dÃ©veloppÃ© pour automatiser les principaux contrÃ´les du backend.
 
-Ce script envoie plusieurs requˆtes HTTP et compare les codes de r‚ponse obtenus avec les r‚sultats attendus. Il permet de v‚rifier rapidement que les principales routes fonctionnent correctement et que certaines donn‚es invalides sont rejet‚es.
+Ce script envoie plusieurs requÃªtes HTTP et compare les codes de rÃ©ponse obtenus avec les rÃ©sultats attendus. Il permet de vÃ©rifier rapidement que les principales routes fonctionnent correctement et que certaines donnÃ©es invalides sont rejetÃ©es.
 
-Le bilan de cette ex‚cution est le suivant :
+Le bilan de cette exÃ©cution est le suivant :
 
-| R‚sultat | Nombre |
+| RÃ©sultat | Nombre |
 |---|---:|
-| Tests ex‚cut‚s | 16 |
-| Tests r‚ussis | 16 |
-| Tests ‚chou‚s | 0 |
+| Tests exÃ©cutÃ©s | 16 |
+| Tests rÃ©ussis | 16 |
+| Tests Ã©chouÃ©s | 0 |
 
-Le taux de r‚ussite obtenu pour cette campagne de tests est donc de 100 %.
+Le taux de rÃ©ussite obtenu pour cette campagne de tests est donc de 100 %.
 
 ### 5.4.1. Tests d'authentification
 
-Les sc‚narios suivants ont ‚t‚ v‚rifi‚s :
+Les scÃ©narios suivants ont Ã©tÃ© vÃ©rifiÃ©s :
 
-- AccŠs … une route prot‚g‚e sans token : r‚ponse HTTP 401 attendue.
-- Tentative de connexion avec des champs manquants : r‚ponse HTTP 400.
-- Connexion avec le compte administrateur : authentification r‚ussie.
-- Consultation des informations du compte connect‚ : r‚ponse HTTP 200.
+- AccÃ¨s Ã  une route protÃ©gÃ©e sans token : rÃ©ponse HTTP 401 attendue.
+- Tentative de connexion avec des champs manquants : rÃ©ponse HTTP 400.
+- Connexion avec le compte administrateur : authentification rÃ©ussie.
+- Consultation des informations du compte connectÃ© : rÃ©ponse HTTP 200.
 
-Ces tests confirment le fonctionnement des principaux contr“les d'accŠs li‚s … l'authentification.
+Ces tests confirment le fonctionnement des principaux contrÃ´les d'accÃ¨s liÃ©s Ã  l'authentification.
 
 ### 5.4.2. Tests de consultation
 
-Plusieurs routes de consultation ont ‚t‚ test‚es avec un compte administrateur authentifi‚ :
+Plusieurs routes de consultation ont Ã©tÃ© testÃ©es avec un compte administrateur authentifiÃ© :
 
-| Fonctionnalit‚ | Route | R‚sultat |
+| FonctionnalitÃ© | Route | RÃ©sultat |
 |---|---|---|
 | Consultation des utilisateurs | `GET /api/users` | HTTP 200 |
 | Consultation des dispositifs | `GET /api/devices` | HTTP 200 |
 | Consultation d'un dispositif | `GET /api/devices/lamp-01` | HTTP 200 |
-| Historique de t‚l‚m‚trie | `GET /api/telemetry` | HTTP 200 |
-| Statistiques de t‚l‚m‚trie | `GET /api/telemetry/stats` | HTTP 200 |
-| Statistiques ‚nerg‚tiques | `GET /api/energy/stats` | HTTP 200 |
+| Historique de tÃ©lÃ©mÃ©trie | `GET /api/telemetry` | HTTP 200 |
+| Statistiques de tÃ©lÃ©mÃ©trie | `GET /api/telemetry/stats` | HTTP 200 |
+| Statistiques Ã©nergÃ©tiques | `GET /api/energy/stats` | HTTP 200 |
 | Consultation des alertes | `GET /api/alerts` | HTTP 200 |
 | Consultation des journaux | `GET /api/audit` | HTTP 200 |
 
-Ces r‚sultats montrent que les principales routes de consultation sont accessibles avec une authentification valide et des droits appropri‚s.
+Ces rÃ©sultats montrent que les principales routes de consultation sont accessibles avec une authentification valide et des droits appropriÃ©s.
 
-### 5.4.3. Tests de validation des donn‚es
+### 5.4.3. Tests de validation des donnÃ©es
 
-Des requˆtes contenant des informations invalides ont ‚galement ‚t‚ envoy‚es afin de v‚rifier les contr“les r‚alis‚s par le serveur.
+Des requÃªtes contenant des informations invalides ont Ã©galement Ã©tÃ© envoyÃ©es afin de vÃ©rifier les contrÃ´les rÃ©alisÃ©s par le serveur.
 
-Les sc‚narios test‚s comprennent :
+Les scÃ©narios testÃ©s comprennent :
 
-- Cr‚ation d'un dispositif avec des donn‚es invalides.
-- Modification d'un dispositif avec un mode non autoris‚.
+- CrÃ©ation d'un dispositif avec des donnÃ©es invalides.
+- Modification d'un dispositif avec un mode non autorisÃ©.
 - Envoi d'une configuration automatique vide.
 - Transmission d'une commande LED invalide.
-- Cr‚ation d'un utilisateur avec des informations invalides.
+- CrÃ©ation d'un utilisateur avec des informations invalides.
 
-Les cinq sc‚narios ont retourn‚ une r‚ponse HTTP 400, conform‚ment au comportement attendu.
+Les cinq scÃ©narios ont retournÃ© une rÃ©ponse HTTP 400, conformÃ©ment au comportement attendu.
 
-## 5.5. V‚rification des autorisations
+## 5.5. Tests d'intÃ©gration MQTT et MongoDB
 
-Des tests sp‚cifiques ont ‚t‚ effectu‚s pour v‚rifier que les utilisateurs ne peuvent pas acc‚der aux fonctionnalit‚s qui ne correspondent pas … leurs permissions.
+Une campagne de tests d'intÃ©gration a Ã©tÃ© rÃ©alisÃ©e Ã  l'aide d'un script Node.js nommÃ© `mqtt-validation.js`.
 
-La route de consultation des journaux d'audit a notamment ‚t‚ utilis‚e pour v‚rifier trois situations :
+L'objectif Ã©tait de vÃ©rifier le parcours d'une mesure depuis sa publication sur le broker MQTT jusqu'Ã  son traitement par le backend et son enregistrement dans MongoDB.
 
-| Sc‚nario | R‚sultat attendu | R‚sultat obtenu |
+Pour cette campagne, un dispositif temporaire a Ã©tÃ© crÃ©Ã© directement dans la base de donnÃ©es. Un client MQTT a ensuite publiÃ© diffÃ©rents messages de tÃ©lÃ©mÃ©trie sur le topic correspondant. Cette mÃ©thode permet de tester le traitement logiciel sans utiliser un ESP32 physique.
+
+Six scÃ©narios ont Ã©tÃ© exÃ©cutÃ©s :
+
+| NÂ° | ScÃ©nario testÃ© | RÃ©sultat |
 |---|---|---|
-| Requˆte sans token | HTTP 401 | Conforme |
-| Requˆte avec un compte USER | HTTP 403 | Conforme |
-| Requˆte avec un compte ADMIN | HTTP 200 | Conforme |
+| 1 | RÃ©ception d'une mesure valide et actualisation de l'Ã©tat du dispositif | RÃ©ussi |
+| 2 | RÃ©ception d'un doublon portant le mÃªme horodatage | RÃ©ussi |
+| 3 | Rejet d'une mesure contenant une date future | RÃ©ussi |
+| 4 | Enregistrement d'une mesure ancienne sans modification de l'Ã©tat courant | RÃ©ussi |
+| 5 | Enregistrement d'une mesure retardÃ©e sans Ã©crasement de l'Ã©tat courant | RÃ©ussi |
+| 6 | Traitement ordonnÃ© de plusieurs messages successifs pour un mÃªme dispositif | RÃ©ussi |
 
-Ces r‚sultats confirment que l'accŠs aux journaux d'audit est bien r‚serv‚ aux administrateurs authentifi‚s.
+Le rÃ©sultat de cette campagne est le suivant :
 
-## 5.6. V‚rification de la journalisation
+| RÃ©sultat | Nombre |
+|---|---:|
+| Tests exÃ©cutÃ©s | 6 |
+| Tests rÃ©ussis | 6 |
+| Tests Ã©chouÃ©s | 0 |
 
-Une campagne de tests compl‚mentaire a ‚t‚ r‚alis‚e afin de v‚rifier l'enregistrement des actions importantes dans la collection `AuditLogs`.
+Le taux de rÃ©ussite est donc de 100 %.
 
-Au total, 15 cat‚gories d'‚v‚nements ont ‚t‚ v‚rifi‚es :
+Ces essais confirment notamment que les mesures retardÃ©es peuvent Ãªtre conservÃ©es dans l'historique sans remplacer l'Ã©tat courant du dispositif par une information plus ancienne. Ils vÃ©rifient Ã©galement le mÃ©canisme de traitement sÃ©quentiel des messages reÃ§us pour un mÃªme dispositif.
 
-- Connexion r‚ussie et connexion ‚chou‚e.
-- Cr‚ation, activation et d‚sactivation d'un utilisateur.
-- Cr‚ation, modification et suppression d'un dispositif.
-- Modification des paramŠtres automatiques.
-- Affectation des utilisateurs … un dispositif.
+Ã€ la fin de l'exÃ©cution, les donnÃ©es du dispositif temporaire, ainsi que ses Ã©ventuelles donnÃ©es de tÃ©lÃ©mÃ©trie et alertes associÃ©es, ont Ã©tÃ© supprimÃ©es. Les donnÃ©es du dispositif principal `lamp-01` n'ont pas Ã©tÃ© utilisÃ©es pour ces essais.
+
+Il convient toutefois de prÃ©ciser que ces tests utilisent un client MQTT logiciel. Ils valident le traitement des messages par le backend, mais ne constituent pas une validation de la communication avec un ESP32 physique.
+
+## 5.6. VÃ©rification des autorisations
+
+Des tests spÃ©cifiques ont Ã©tÃ© effectuÃ©s pour vÃ©rifier que les utilisateurs ne peuvent pas accÃ©der aux fonctionnalitÃ©s qui ne correspondent pas Ã  leurs permissions.
+
+La route de consultation des journaux d'audit a notamment Ã©tÃ© utilisÃ©e pour vÃ©rifier trois situations :
+
+| ScÃ©nario | RÃ©sultat attendu | RÃ©sultat obtenu |
+|---|---|---|
+| RequÃªte sans token | HTTP 401 | Conforme |
+| RequÃªte avec un compte USER | HTTP 403 | Conforme |
+| RequÃªte avec un compte ADMIN | HTTP 200 | Conforme |
+
+Ces rÃ©sultats confirment que l'accÃ¨s aux journaux d'audit est bien rÃ©servÃ© aux administrateurs authentifiÃ©s.
+
+## 5.7. VÃ©rification de la journalisation
+
+Une campagne de tests complÃ©mentaire a Ã©tÃ© rÃ©alisÃ©e afin de vÃ©rifier l'enregistrement des actions importantes dans la collection `AuditLogs`.
+
+Au total, 15 catÃ©gories d'Ã©vÃ©nements ont Ã©tÃ© vÃ©rifiÃ©es :
+
+- Connexion rÃ©ussie et connexion Ã©chouÃ©e.
+- CrÃ©ation, activation et dÃ©sactivation d'un utilisateur.
+- CrÃ©ation, modification et suppression d'un dispositif.
+- Modification des paramÃ¨tres automatiques.
+- Affectation des utilisateurs Ã  un dispositif.
 - Publication d'une commande LED.
-- Cr‚ation d'une panne simul‚e.
-- Modification des paramŠtres des alertes.
-- Prise en charge et r‚solution d'une alerte.
+- CrÃ©ation d'une panne simulÃ©e.
+- Modification des paramÃ¨tres des alertes.
+- Prise en charge et rÃ©solution d'une alerte.
 
-**R‚sultat de la v‚rification : 15 ‚v‚nements sur 15 ont ‚t‚ retrouv‚s dans les journaux d'audit.**
+**RÃ©sultat de la vÃ©rification : 15 Ã©vÃ©nements sur 15 ont Ã©tÃ© retrouvÃ©s dans les journaux d'audit.**
 
-Les contr“les ont ‚galement permis de v‚rifier la pr‚sence des informations de tra‡abilit‚ pr‚vues, notamment l'acteur, le r“le, l'action, la ressource concern‚e et le r‚sultat de l'op‚ration lorsque ces informations sont disponibles.
+Les contrÃ´les ont Ã©galement permis de vÃ©rifier la prÃ©sence des informations de traÃ§abilitÃ© prÃ©vues, notamment l'acteur, le rÃ´le, l'action, la ressource concernÃ©e et le rÃ©sultat de l'opÃ©ration lorsque ces informations sont disponibles.
 
-## 5.7. V‚rification des alertes
+## 5.8. VÃ©rification des alertes
 
-Le m‚canisme de gestion des alertes a ‚t‚ v‚rifi‚ … travers plusieurs op‚rations :
+Le mÃ©canisme de gestion des alertes a Ã©tÃ© vÃ©rifiÃ© Ã  travers plusieurs opÃ©rations :
 
-- Cr‚ation d'une panne simul‚e de type `SENSOR_FAILURE`.
-- V‚rification de l'enregistrement de l'alerte dans MongoDB.
-- Modification des paramŠtres de d‚tection.
+- CrÃ©ation d'une panne simulÃ©e de type `SENSOR_FAILURE`.
+- VÃ©rification de l'enregistrement de l'alerte dans MongoDB.
+- Modification des paramÃ¨tres de dÃ©tection.
 - Prise en charge d'une alerte.
-- R‚solution d'une alerte.
-- V‚rification de la journalisation des op‚rations correspondantes.
+- RÃ©solution d'une alerte.
+- VÃ©rification de la journalisation des opÃ©rations correspondantes.
 
-Ces essais ont permis de confirmer le fonctionnement des principales op‚rations de gestion des alertes et leur int‚gration avec le service d'audit.
+Ces essais ont permis de confirmer le fonctionnement des principales opÃ©rations de gestion des alertes et leur intÃ©gration avec le service d'audit.
 
-Les tests de simulation permettent de v‚rifier le traitement logiciel des ‚v‚nements. Ils ne constituent toutefois pas une validation des pannes physiques des composants.
+Les tests de simulation permettent de vÃ©rifier le traitement logiciel des Ã©vÃ©nements. Ils ne constituent toutefois pas une validation des pannes physiques des composants.
 
-## 5.8. V‚rification du module ‚nerg‚tique
+## 5.9. VÃ©rification du module Ã©nergÃ©tique
 
-La route `GET /api/energy/stats` a ‚t‚ test‚e et a retourn‚ une r‚ponse HTTP 200.
+La route `GET /api/energy/stats` a Ã©tÃ© testÃ©e et a retournÃ© une rÃ©ponse HTTP 200.
 
-Le fonctionnement du calcul repose sur les mesures de t‚l‚m‚trie successives, l'‚tat de la LED et la puissance ‚lectrique configur‚e pour chaque dispositif.
+Le fonctionnement du calcul repose sur les mesures de tÃ©lÃ©mÃ©trie successives, l'Ã©tat de la LED et la puissance Ã©lectrique configurÃ©e pour chaque dispositif.
 
-Cependant, les premiers essais ne disposaient pas encore de toutes les conditions n‚cessaires … une estimation ‚nerg‚tique repr‚sentative : la puissance r‚elle de la lampe n'‚tait pas renseign‚e et les mesures disponibles ne formaient pas un intervalle temporel valide pour le calcul.
+Cependant, les premiers essais ne disposaient pas encore de toutes les conditions nÃ©cessaires Ã  une estimation Ã©nergÃ©tique reprÃ©sentative : la puissance rÃ©elle de la lampe n'Ã©tait pas renseignÃ©e et les mesures disponibles ne formaient pas un intervalle temporel valide pour le calcul.
 
-Le module a donc ‚t‚ v‚rifi‚ au niveau de son accessibilit‚ et de sa r‚ponse API, mais ses r‚sultats ‚nerg‚tiques r‚els devront ˆtre valid‚s ult‚rieurement avec les caract‚ristiques mat‚rielles de la lampe et des mesures suffisamment r‚guliŠres.
+Le module a donc Ã©tÃ© vÃ©rifiÃ© au niveau de son accessibilitÃ© et de sa rÃ©ponse API, mais ses rÃ©sultats Ã©nergÃ©tiques rÃ©els devront Ãªtre validÃ©s ultÃ©rieurement avec les caractÃ©ristiques matÃ©rielles de la lampe et des mesures suffisamment rÃ©guliÃ¨res.
 
-Aucune puissance ‚lectrique n'a ‚t‚ suppos‚e ou invent‚e pour produire des r‚sultats.
+Aucune puissance Ã©lectrique n'a Ã©tÃ© supposÃ©e ou inventÃ©e pour produire des rÃ©sultats.
 
-## 5.9. Limites des tests r‚alis‚s
+## 5.10. Limites des tests rÃ©alisÃ©s
 
-Les tests effectu‚s valident une partie importante du backend, mais certaines v‚rifications restent n‚cessaires avant de consid‚rer le systŠme comme entiŠrement op‚rationnel.
+Les tests effectuÃ©s valident une partie importante du backend, mais certaines vÃ©rifications restent nÃ©cessaires avant de considÃ©rer le systÃ¨me comme entiÃ¨rement opÃ©rationnel.
 
 En particulier :
 
-- Les essais de communication avec un ESP32 physique restent … r‚aliser.
-- La r‚ception de mesures provenant du capteur r‚el doit ˆtre v‚rifi‚e.
-- L'ex‚cution physique des commandes LED doit ˆtre confirm‚e.
-- Le comportement du systŠme en pr‚sence d'interruptions mat‚rielles doit ˆtre test‚.
-- Les estimations ‚nerg‚tiques doivent ˆtre confront‚es aux caract‚ristiques r‚elles des lampes.
-- L'int‚gration complŠte avec l'interface React doit ˆtre v‚rifi‚e.
+- Les essais de communication avec un ESP32 physique restent Ã  rÃ©aliser.
+- La rÃ©ception de mesures provenant du capteur rÃ©el doit Ãªtre vÃ©rifiÃ©e.
+- L'exÃ©cution physique des commandes LED doit Ãªtre confirmÃ©e.
+- Le comportement du systÃ¨me en prÃ©sence d'interruptions matÃ©rielles doit Ãªtre testÃ©.
+- Les estimations Ã©nergÃ©tiques doivent Ãªtre confrontÃ©es aux caractÃ©ristiques rÃ©elles des lampes.
+- L'intÃ©gration complÃ¨te avec l'interface React doit Ãªtre vÃ©rifiÃ©e.
 
-Ces limites sont li‚es … la phase actuelle du projet, dans laquelle le d‚veloppement logiciel du backend pr‚cŠde encore l'int‚gration finale du mat‚riel et de l'interface.
+Ces limites sont liÃ©es Ã  la phase actuelle du projet, dans laquelle le dÃ©veloppement logiciel du backend prÃ©cÃ¨de encore l'intÃ©gration finale du matÃ©riel et de l'interface.
 
-## 5.10. Conclusion
+## 5.11. Conclusion
 
-Les tests r‚alis‚s ont permis de v‚rifier le fonctionnement des principales fonctionnalit‚s du backend Smart Street Lighting. La campagne automatis‚e a obtenu 16 tests r‚ussis sur 16, sans ‚chec. Les contr“les compl‚mentaires ont ‚galement confirm‚ les restrictions d'accŠs aux routes administratives et la pr‚sence des 15 cat‚gories d'‚v‚nements d'audit v‚rifi‚es.
+Les tests rÃ©alisÃ©s ont permis de vÃ©rifier le fonctionnement des principales fonctionnalitÃ©s du backend Smart Street Lighting. La campagne automatisÃ©e des API REST a obtenu 16 tests rÃ©ussis sur 16. Les essais d'intÃ©gration MQTT et MongoDB ont Ã©galement abouti Ã  6 tests rÃ©ussis sur 6.
 
-Ces r‚sultats constituent une validation encourageante de la partie backend d‚velopp‚e. La prochaine ‚tape consistera … compl‚ter les essais avec les ESP32 physiques, … v‚rifier les ‚changes r‚els entre les composants et … r‚aliser les tests d'int‚gration avec l'interface utilisateur.
+Les contrÃ´les complÃ©mentaires ont confirmÃ© les restrictions d'accÃ¨s aux routes administratives ainsi que la prÃ©sence des 15 catÃ©gories d'Ã©vÃ©nements d'audit vÃ©rifiÃ©es.
+
+Ces rÃ©sultats constituent une validation encourageante de la partie backend dÃ©veloppÃ©e. La prochaine Ã©tape consistera Ã  complÃ©ter les essais avec les ESP32 physiques, Ã  vÃ©rifier les Ã©changes rÃ©els entre les composants et Ã  rÃ©aliser les tests d'intÃ©gration avec l'interface utilisateur.
