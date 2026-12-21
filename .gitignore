@@ -1,4 +1,4 @@
-# Fichiers d'environnement et secrets
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
@@ -6,12 +6,31 @@
 **/.env.*
 !**/.env.example
 
-# D‚pendances
+# Dependencies and generated files
 **/node_modules/
+**/dist/
+**/build/
 
-# Sauvegardes locales
+# Local backups
 *.bak
 server.backup.js
+/frontend/backup/
+/documentation/backups/
 
-# Fichier temporaire … v‚rifier
+# Firmware secrets
+firmware/**/secrets.h
+firmware/**/secrets.local.h
+
+# Temporary files
 hashes.txt
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local transfer archives
+/frontend-binome.zip
+# Local duplicate firmware sketch
+/firmware/SmartStreetLighting.ino
+# Frontend integration backups
+/frontend/src/pages/backup-integration/

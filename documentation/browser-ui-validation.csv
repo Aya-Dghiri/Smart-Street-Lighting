@@ -1,0 +1,8 @@
+Route,Status,Details
+"/","PASS","Page rendered; 863 characters"
+"/monitoring","PASS","Page rendered; 474 characters"
+"/analytics","PASS","Page rendered; 509 characters"
+"/energy","PASS","Page rendered; 1076 characters"
+"/alerts","PASS","Page rendered; 956 characters"
+"/settings","PASS","Page rendered; 1015 characters"
+"/users","PASS","Page rendered; 665 characters"
