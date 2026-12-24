@@ -1,0 +1,36 @@
+$kind: http-request
+name: http://localhost:3000/api/auth/login
+description: ""
+url: http://localhost:3000/api/auth/login
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"email\": \"admin@gmail.com\",\r
+
+    \  \"password\": \"projetiot20262026projetiot\"\r
+
+    }"
+auth:
+  type: bearer
+scripts:
+  - type: afterResponse
+    code: |-
+      const data = pm.response.json();
+
+      pm.test("ADMIN login successful", function () {
+          pm.response.to.have.status(200);
+          pm.expect(data.user.role).to.eql("ADMIN");
+          pm.expect(data.token).to.be.a("string").and.not.empty;
+      });
+
+      pm.environment.set("token", data.token);
+    language: text/javascript
+settings:
+  protocolVersion: auto
+  strictSSL: false
+  followRedirects: true
+  disableCookies: false
+  maxResponseSize: 52428800
+order: 33000

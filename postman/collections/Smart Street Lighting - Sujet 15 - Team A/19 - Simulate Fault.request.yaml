@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/alerts/simulate/{{deviceId}}"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "faultType": "LED_FAILURE"
+    }
+order: 26000

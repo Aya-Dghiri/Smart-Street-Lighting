@@ -1,0 +1,12 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/api/alerts/simulate/lamp-01"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"faultType\": \"POWER_FAILURE\"\r
+
+    }"
+order: 36919

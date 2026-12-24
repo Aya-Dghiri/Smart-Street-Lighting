@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{baseUrl}}/api/energy/stats"
+method: GET
+headers:
+  Content-Type: application/json
+order: 23000

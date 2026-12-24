@@ -1,0 +1,12 @@
+$kind: collection
+description: API test collection generated from the verified backend routes.
+variables:
+  baseUrl: http://localhost:3000
+  deviceId: lamp-01
+  newDeviceId: postman-test-lamp
+  userId: ""
+  alertId: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"

@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{baseUrl}}/api/alerts/{{alertId}}/acknowledge"
+method: PATCH
+headers:
+  Content-Type: application/json
+order: 30000

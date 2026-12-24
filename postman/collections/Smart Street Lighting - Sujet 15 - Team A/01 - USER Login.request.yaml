@@ -1,0 +1,33 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "user1@gmail.com",
+      "password": "UserTest2026!"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Login successful", function () {
+          pm.response.to.have.status(200);
+      });
+
+      const data = pm.response.json();
+
+      if (data.token) {
+          pm.environment.set("userToken", data.token);
+          pm.environment.set("normalUserId", data.user.id);
+      }
+
+      pm.test("USER role", function () {
+          pm.expect(data.user.role).to.eql("USER");
+      });
+    language: text/javascript
+order: 1000

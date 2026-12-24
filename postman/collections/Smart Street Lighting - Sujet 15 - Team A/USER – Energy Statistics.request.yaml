@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/energy/stats"
+method: GET
+headers:
+  Content-Type: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{userToken}}"
+order: 22000

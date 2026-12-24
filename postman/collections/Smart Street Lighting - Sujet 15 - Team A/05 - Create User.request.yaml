@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/users"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Postman Test User",
+      "email": "{{ayadgh33@gmail.com}}",
+      "password": "{{ayadgh332255oo}}"
+    }
+order: 7000

@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/devices/{{deviceId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Postman Test Lamp",
+      "location": "Test Location",
+      "mode": "manual",
+      "powerWatts": 60
+    }
+order: 14000

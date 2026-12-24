@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/devices/{{deviceId}}/automation"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "schedule": {
+        "enabled": true,
+        "onTime": "19:00",
+        "offTime": "06:00",
+        "timezone": "Africa/Casablanca"
+      },
+      "automation": {
+        "threshold": 30,
+        "hysteresis": 5
+      }
+    }
+order: 15000

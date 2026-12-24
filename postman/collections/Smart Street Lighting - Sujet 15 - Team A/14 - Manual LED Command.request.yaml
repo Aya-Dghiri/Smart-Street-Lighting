@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/devices/{{deviceId}}/command"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "led": true
+    }
+order: 17000

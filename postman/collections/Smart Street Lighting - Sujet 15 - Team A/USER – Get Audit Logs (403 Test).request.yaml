@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/audit?page=1&limit=50"
+method: GET
+headers:
+  Content-Type: application/json
+queryParams:
+  page: "1"
+  limit: "50"
+auth:
+  type: bearer
+  credentials:
+    token: "{{userToken}}"
+order: 32000

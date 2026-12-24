@@ -1,0 +1,16 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/api/alerts/simulate/lamp-01"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"faultType\": \"LED_FAILURE\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{userToken}}"
+order: 37000

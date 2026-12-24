@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/users/6b2d5501e7efeb864a198a49/status"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "active": true
+    }
+order: 9000

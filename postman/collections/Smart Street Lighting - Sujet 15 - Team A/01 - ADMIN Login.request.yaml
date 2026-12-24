@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{adminEmail}}",
+      "password": "{{adminPassword}}"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Login successful", function () { pm.response.to.have.status(200); });
+      const data = pm.response.json();
+      if (data.token) { pm.environment.set("token", data.token); pm.environment.set("userId", data.user.id); }
+      pm.test("ADMIN role", function () { pm.expect(data.user.role).to.eql("ADMIN"); });
+    language: text/javascript
+order: 2000

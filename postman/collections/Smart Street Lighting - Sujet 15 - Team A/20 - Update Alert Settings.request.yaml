@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/alerts/settings/{{deviceId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "lowLuminosity": {
+        "enabled": true,
+        "threshold": 15
+      },
+      "anomaly": {
+        "enabled": true
+      }
+    }
+order: 28000

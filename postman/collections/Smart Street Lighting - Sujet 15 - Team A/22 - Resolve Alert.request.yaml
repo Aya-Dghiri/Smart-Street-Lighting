@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{baseUrl}}/api/alerts/{{alertId}}/resolve"
+method: PATCH
+headers:
+  Content-Type: application/json
+order: 31000
