@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis,
   CartesianGrid, Tooltip, Legend
@@ -30,7 +30,7 @@ export default function Energy() {
   };
 
   useEffect(() => {
-    loadEnergy();
+    void Promise.resolve().then(loadEnergy);
     const timer = setInterval(loadEnergy, 20000);
     return () => clearInterval(timer);
   }, []);

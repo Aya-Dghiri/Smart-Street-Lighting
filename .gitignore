@@ -34,3 +34,12 @@ npm-debug.log*
 /firmware/SmartStreetLighting.ino
 # Frontend integration backups
 /frontend/src/pages/backup-integration/
+# Local project backups and temporary verification files
+/backend/server.js.backup
+/backend/server.js.before-clock-fix
+/frontend/audit-backup-20261221-164249/
+/rapport_verification.txt
+# One-time account migration script
+/backend/scripts/update-account-emails.js
+/backups/
+/create-auth.ps1

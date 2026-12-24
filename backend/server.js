@@ -1392,8 +1392,20 @@ async function processTelemetryMessage(topic, payload, receivedAt) {
       throw new Error("Invalid telemetry timestamp");
     }
 
-    if (receivedTimestamp.getTime() > receivedAt.getTime()) {
+    const timeDifference = receivedTimestamp.getTime() - receivedAt.getTime();
+
+    console.log("[TIME DEBUG]", {
+      telemetryTimestamp: receivedTimestamp.toISOString(),
+      backendReceivedAt: receivedAt.toISOString(),
+      differenceMs: timeDifference
+    });
+
+    if (timeDifference > 1000) {
       throw new Error("Future telemetry timestamp rejected");
+    }
+
+    if (timeDifference > 0) {
+      receivedTimestamp.setTime(receivedAt.getTime());
     }
 
     const device = await Device.findOne({

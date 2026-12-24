@@ -1,4 +1,4 @@
-﻿"Test","Status","Details"
+"Test","Status","Details"
 "ADMIN login","PASS","Authenticated successfully"
 "Devices endpoint","PASS","1 device(s) returned"
 "Device lamp-01","PASS","Required fields and enums valid"

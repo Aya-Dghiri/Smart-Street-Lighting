@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { SlidersHorizontal, Clock, Wifi, Settings as SettingsIcon, Save, RefreshCw } from "lucide-react";
 import api from "../services/api";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 
 const defaultConfig = {
   mode: "automatic",
@@ -40,24 +40,35 @@ export default function Settings() {
   };
 
   useEffect(() => {
-    loadDevices();
+    void Promise.resolve().then(loadDevices);
   }, []);
 
   const selectedDevice = devices.find((device) => device.deviceId === deviceId);
 
   useEffect(() => {
     if (!selectedDevice) return;
-    setConfig({
-      mode: selectedDevice.mode || "automatic",
-      threshold: selectedDevice.automation?.threshold ?? 30,
-      hysteresis: selectedDevice.automation?.hysteresis ?? 5,
-      scheduleEnabled: selectedDevice.schedule?.enabled ?? false,
-      onTime: selectedDevice.schedule?.onTime || "18:00",
-      offTime: selectedDevice.schedule?.offTime || "06:00",
-      timezone: selectedDevice.schedule?.timezone || "Africa/Casablanca"
+
+    let active = true;
+
+    Promise.resolve().then(() => {
+      if (!active) return;
+
+      setConfig({
+        mode: selectedDevice.mode || "automatic",
+        threshold: selectedDevice.automation?.threshold ?? 30,
+        hysteresis: selectedDevice.automation?.hysteresis ?? 5,
+        scheduleEnabled: selectedDevice.schedule?.enabled ?? false,
+        onTime: selectedDevice.schedule?.onTime || "18:00",
+        offTime: selectedDevice.schedule?.offTime || "06:00",
+        timezone: selectedDevice.schedule?.timezone || "Africa/Casablanca"
+      });
+      setMessage("");
     });
-    setMessage("");
-  }, [deviceId, devices]);
+
+    return () => {
+      active = false;
+    };
+  }, [selectedDevice]);
 
   const change = (field, value) => {
     setConfig((current) => ({ ...current, [field]: value }));

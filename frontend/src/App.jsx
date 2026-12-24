@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { useAuth } from "./context/AuthContext";
+import { useAuth } from "./context/useAuth";
 
 import Header from "./components/Header";
 import Login from "./pages/Login";
@@ -10,6 +10,7 @@ import Energy from "./pages/Energy";
 import Alerts from "./pages/Alerts";
 import Users from "./pages/Users";
 import Settings from "./pages/Settings";
+import AuditLogs from "./pages/AuditLogs";
 
 function ProtectedLayout() {
   const { user, loading } = useAuth();
@@ -35,7 +36,10 @@ function ProtectedLayout() {
           path="/users"
           element={user.role === "ADMIN" ? <Users /> : <Navigate to="/" replace />}
         />
-        <Route path="/settings" element={<Settings />} />
+        <Route
+          path="/audit-logs"
+          element={user.role === "ADMIN" ? <AuditLogs /> : <Navigate to="/" replace />}
+        />        <Route path="/settings" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>

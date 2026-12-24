@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis,
   CartesianGrid, Tooltip, PieChart, Pie, Cell, Legend
@@ -38,7 +38,7 @@ export default function Analytics() {
   };
 
   useEffect(() => {
-    loadData();
+    void Promise.resolve().then(loadData);
     const timer = setInterval(loadData, 15000);
     return () => clearInterval(timer);
   }, []);

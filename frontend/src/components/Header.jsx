@@ -1,6 +1,6 @@
-﻿import { Bell, MessageCircle, ChevronDown, LogOut } from "lucide-react";
+import { Bell, MessageCircle, ChevronDown, LogOut } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import logo from "../assets/logo.png";
 
 function Header() {
@@ -14,7 +14,10 @@ function Header() {
     { label: "Énergie", path: "/energy" },
     { label: "Alertes", path: "/alerts" },
     ...(user?.role === "ADMIN"
-      ? [{ label: "Utilisateurs", path: "/users" }]
+      ? [
+          { label: "Utilisateurs", path: "/users" },
+          { label: "Historique", path: "/audit-logs" },
+        ]
       : []),
     { label: "Paramètres", path: "/settings" },
   ];

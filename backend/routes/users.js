@@ -1,4 +1,4 @@
-
+﻿
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const User = require("../models/User");
@@ -99,6 +99,78 @@ router.get("/", async (req, res) => {
   }
 });
 
+// Update only the email address of an existing account.
+router.patch("/:userId/email", async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (typeof email !== "string") {
+      return res.status(400).json({ error: "A valid email address is required" });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (
+      normalizedEmail.length > 254 ||
+      !emailPattern.test(normalizedEmail)
+    ) {
+      return res.status(400).json({ error: "Invalid email address" });
+    }
+
+    const user = await User.findById(req.params.userId).select("_id name email role active");
+
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    const collision = await User.findOne({
+      email: normalizedEmail,
+      _id: { $ne: user._id }
+    }).select("_id");
+
+    if (collision) {
+      return res.status(409).json({ error: "Email already exists" });
+    }
+
+    const oldEmail = user.email;
+
+    user.email = normalizedEmail;
+    await user.save();
+
+    await recordAudit(req, {
+      action: "USER_EMAIL_UPDATED",
+      resourceType: "USER",
+      resourceId: user._id.toString(),
+      details: {
+        oldEmail,
+        newEmail: user.email
+      }
+    });
+
+    return res.json({
+      message: "Email updated successfully",
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        active: user.active
+      }
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({ error: "Email already exists" });
+    }
+
+    if (error.name === "CastError") {
+      return res.status(400).json({ error: "Invalid user ID" });
+    }
+
+    console.error("Update user email error:", error.message);
+    return res.status(500).json({ error: "Failed to update user email" });
+  }
+});
 // Activate or deactivate a USER account.
 router.patch("/:userId/status", async (req, res) => {
   try {

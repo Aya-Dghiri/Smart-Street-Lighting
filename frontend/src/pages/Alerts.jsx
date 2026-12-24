@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle, AlertCircle, CheckCircle2, Clock,
   WifiOff, Sun, Search, Check, Bell, Zap
@@ -53,7 +53,7 @@ export default function Alerts() {
   };
 
   useEffect(() => {
-    loadAlerts();
+    void Promise.resolve().then(loadAlerts);
     const timer = setInterval(loadAlerts, 15000);
     return () => clearInterval(timer);
   }, []);

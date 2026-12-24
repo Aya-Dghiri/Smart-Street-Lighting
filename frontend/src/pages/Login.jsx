@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 
 export default function Login() {
   const { login } = useAuth();
@@ -47,7 +47,7 @@ export default function Login() {
       }}>
         <h1 style={{ marginBottom: "8px" }}>Smart Street Lighting</h1>
         <p style={{ color: "#64748b", marginBottom: "28px" }}>
-          Connectez-vous Ã  votre espace
+          Connectez-vous à votre espace
         </p>
 
         <label htmlFor="email">Adresse e-mail</label>

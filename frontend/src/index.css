@@ -1170,12 +1170,19 @@ a {
 .user-avatar {
   width: 36px;
   height: 36px;
+  min-width: 36px;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   border-radius: 50%;
   background: #fce9df;
   color: #e65b28;
   font-weight: 700;
+}
+
+.device-name strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .user-role {

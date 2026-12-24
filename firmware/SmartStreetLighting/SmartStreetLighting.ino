@@ -1,211 +1,520 @@
+/*
+  SMART STREET LIGHTING SYSTEM
+  Subject 15 - Team A
+  Device: lamp-01
+  Board: ESP32-WROOM-32
+
+  Physical output: LED GPIO23
+  Luminosity: simulated (LDR not required)
+
+  MQTT:
+  Prefix: kit-esp32/15/A/teamA
+*/
 
 #include <WiFi.h>
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
+#include <time.h>
 #include <math.h>
 #include "secrets.h"
 
-// Device configuration
-#define DEVICE_ID "lamp-01"
-#define LED_PIN 2
+// =====================================================
+// 1. CONFIGURATION
+// =====================================================
 
-const char* MQTT_SERVER = "192.168.100.183";
-const int MQTT_PORT = 1884;
+// MQTT_SERVER is defined in the local secrets.h file.
+const uint16_t MQTT_PORT = 1884;
 
-const char* TOPIC_PREFIX = "kit-esp32/15/A/teamA";
+const char* DEVICE_ID = "lamp-01";
+const char* MQTT_PREFIX = "kit-esp32/15/A/teamA";
 
-char telemetryTopic[128];
-char commandTopic[128];
+const bool USE_REAL_SENSOR = false;
 
-WiFiClient wifiClient;
-PubSubClient mqttClient(wifiClient);
-
-bool ledState = false;
-
-unsigned long lastTelemetry = 0;
-unsigned long lastMqttAttempt = 0;
+#define LED_PIN 23
+#define LED_ON HIGH
+#define LED_OFF LOW
 
 const unsigned long TELEMETRY_INTERVAL = 5000;
 const unsigned long MQTT_RECONNECT_INTERVAL = 5000;
+const unsigned long WIFI_RECONNECT_INTERVAL = 10000;
 
-// Simulated luminosity: smooth day/night cycle
-float getSimulatedLuminosity() {
-  const unsigned long cycleDuration = 600000UL; // 10 minutes
+// =====================================================
+// 2. MQTT TOPICS
+// =====================================================
 
-  float phase = (millis() % cycleDuration) /
-                (float)cycleDuration;
+String telemetryTopic;
+String commandTopic;
+String statusTopic;
 
-  float wave = (1.0f - cosf(2.0f * PI * phase)) / 2.0f;
+// =====================================================
+// 3. GLOBAL VARIABLES
+// =====================================================
 
-  return 5.0f + wave * 90.0f;
+WiFiClient espClient;
+PubSubClient mqttClient(espClient);
+
+bool ledState = false;
+bool wifiStarted = false;
+bool wasWiFiConnected = false;
+
+unsigned long lastWiFiAttempt = 0;
+unsigned long lastMqttAttempt = 0;
+unsigned long lastTelemetry = 0;
+unsigned long lastTimeWarning = 0;
+
+const unsigned long NTP_MIN_VALID_TIME = 1700000000UL;
+
+// =====================================================
+// 4. LED CONTROL
+// =====================================================
+
+void setLED(bool state) {
+
+  ledState = state;
+
+  digitalWrite(
+    LED_PIN,
+    ledState ? LED_ON : LED_OFF
+  );
+
+  Serial.print("LED state: ");
+  Serial.println(ledState ? "ON" : "OFF");
 }
 
-// Receive LED commands from the backend
-void mqttCallback(char* topic, byte* payload, unsigned int length) {
-  if (String(topic) != String(commandTopic)) {
-    return;
-  }
+// =====================================================
+// 5. WIFI MANAGEMENT
+// =====================================================
 
-  StaticJsonDocument<256> doc;
+void startWiFi() {
 
-  DeserializationError error =
-      deserializeJson(doc, payload, length);
-
-  if (error) {
-    Serial.println("Invalid MQTT command JSON");
-    return;
-  }
-
-  const char* command = doc["command"] | "";
-
-  if (strcmp(command, "LED_SET") == 0 &&
-      doc["led"].is<bool>()) {
-
-    ledState = doc["led"].as<bool>();
-
-    digitalWrite(LED_PIN, ledState ? HIGH : LOW);
-
-    Serial.print("LED command applied: ");
-    Serial.println(ledState ? "ON" : "OFF");
-  }
-}
-
-// Connect to Wi-Fi
-void connectWiFi() {
-  Serial.print("Connecting to Wi-Fi");
+  Serial.print("Starting Wi-Fi connection to: ");
+  Serial.println(WIFI_SSID);
 
   WiFi.mode(WIFI_STA);
+  WiFi.setAutoReconnect(true);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
 
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-    Serial.print(".");
+  wifiStarted = true;
+  lastWiFiAttempt = millis();
+}
+
+void maintainWiFi() {
+
+  if (WiFi.status() == WL_CONNECTED) {
+
+    if (!wasWiFiConnected) {
+
+      Serial.println();
+      Serial.println("Wi-Fi connected!");
+
+      Serial.print("ESP32 IP: ");
+      Serial.println(WiFi.localIP());
+
+      wasWiFiConnected = true;
+    }
+
+    return;
+  }
+
+  if (wasWiFiConnected) {
+
+    Serial.println("Wi-Fi connection lost.");
+    wasWiFiConnected = false;
+  }
+
+  if (!wifiStarted) {
+    startWiFi();
+    return;
+  }
+
+  if (
+    millis() - lastWiFiAttempt >=
+    WIFI_RECONNECT_INTERVAL
+  ) {
+
+    Serial.println("Retrying Wi-Fi connection...");
+
+    WiFi.disconnect();
+    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+
+    lastWiFiAttempt = millis();
+  }
+}
+
+// =====================================================
+// 6. TIMESTAMP
+// =====================================================
+
+bool getTimestamp(char* output, size_t outputSize) {
+
+  time_t now = time(nullptr);
+
+  if (now < NTP_MIN_VALID_TIME) {
+    return false;
+  }
+
+  struct tm timeInfo;
+  gmtime_r(&now, &timeInfo);
+
+  strftime(
+    output,
+    outputSize,
+    "%Y-%m-%dT%H:%M:%SZ",
+    &timeInfo
+  );
+
+  return true;
+}
+
+// =====================================================
+// 7. SIMULATED LUMINOSITY
+// =====================================================
+
+int readLuminosity() {
+
+  if (USE_REAL_SENSOR) {
+    return 50;
+  }
+
+  const unsigned long cycleDuration = 300000UL;
+
+  float phase =
+    (float)(millis() % cycleDuration) /
+    (float)cycleDuration;
+
+  float triangle;
+
+  if (phase < 0.5f) {
+    triangle = phase * 2.0f;
+  } else {
+    triangle = (1.0f - phase) * 2.0f;
+  }
+
+  int luminosity =
+    10 + (int)(triangle * 80.0f);
+
+  return constrain(luminosity, 10, 90);
+}
+
+// =====================================================
+// 8. MQTT COMMAND CALLBACK - DEBUG VERSION
+// =====================================================
+
+void mqttCallback(
+  char* topic,
+  byte* payload,
+  unsigned int length
+) {
+
+  Serial.println();
+  Serial.println("================================");
+  Serial.println("MQTT command received:");
+
+  Serial.print("Topic: ");
+  Serial.println(topic);
+
+  // Display raw incoming MQTT message
+  Serial.print("Raw MQTT payload: ");
+
+  for (unsigned int i = 0; i < length; i++) {
+    Serial.print((char)payload[i]);
   }
 
   Serial.println();
-  Serial.println("Wi-Fi connected");
 
-  Serial.print("ESP32 IP: ");
-  Serial.println(WiFi.localIP());
-}
+  // Parse JSON
+  JsonDocument doc;
 
-// Connect and subscribe to MQTT
-void reconnectMQTT() {
-  if (WiFi.status() != WL_CONNECTED) {
+  DeserializationError error =
+    deserializeJson(doc, payload, length);
+
+  if (error) {
+
+    Serial.print("JSON error: ");
+    Serial.println(error.c_str());
+
+    Serial.println("================================");
     return;
   }
 
-  if (mqttClient.connected()) {
+  // Check JSON structure
+  if (!doc["command"].is<const char*>()) {
+
+    Serial.println("ERROR: Missing or invalid command field.");
+    Serial.println("================================");
     return;
   }
 
-  if (millis() - lastMqttAttempt < MQTT_RECONNECT_INTERVAL) {
-    return;
-  }
+  const char* command = doc["command"];
 
-  lastMqttAttempt = millis();
+  Serial.print("Parsed command: ");
+  Serial.println(command);
 
-  Serial.print("Connecting to MQTT...");
+  // Process LED command
+  if (strcmp(command, "LED_SET") == 0) {
 
-  String clientId = "ESP32-" + String(DEVICE_ID);
+    if (!doc["led"].is<bool>()) {
 
-  if (mqttClient.connect(
-        clientId.c_str(),
-        MQTT_USERNAME,
-        MQTT_PASSWORD)) {
+      Serial.println("Invalid LED command payload.");
+      Serial.println("================================");
+      return;
+    }
 
-    Serial.println(" connected");
+    bool requestedState = doc["led"].as<bool>();
 
-    mqttClient.subscribe(commandTopic, 1);
+    setLED(requestedState);
 
-    Serial.print("Subscribed to: ");
-    Serial.println(commandTopic);
+    Serial.println("LED command executed.");
 
   } else {
-    Serial.print(" failed, state=");
+
+    Serial.print("Unknown command: ");
+    Serial.println(command);
+  }
+
+  Serial.println("================================");
+}
+
+// =====================================================
+// 9. MQTT CONNECTION + LAST WILL
+// =====================================================
+
+bool connectMQTT() {
+
+  if (mqttClient.connected()) {
+    return true;
+  }
+
+  if (WiFi.status() != WL_CONNECTED) {
+    return false;
+  }
+
+  Serial.println();
+  Serial.print("Connecting to MQTT broker: ");
+  Serial.println(MQTT_SERVER);
+
+  String clientId = "ESP32-";
+  clientId += DEVICE_ID;
+
+  const char* offlineMessage =
+    "{\"deviceId\":\"lamp-01\",\"status\":\"offline\"}";
+
+  bool connected = mqttClient.connect(
+    clientId.c_str(),
+    MQTT_USER,
+    MQTT_PASSWORD,
+    statusTopic.c_str(),
+    1,
+    true,
+    offlineMessage
+  );
+
+  if (connected) {
+
+    Serial.println("MQTT connected successfully!");
+
+    const char* onlineMessage =
+      "{\"deviceId\":\"lamp-01\",\"status\":\"online\"}";
+
+    mqttClient.publish(
+      statusTopic.c_str(),
+      onlineMessage,
+      true
+    );
+
+    bool subscribed = mqttClient.subscribe(
+      commandTopic.c_str(),
+      1
+    );
+
+    if (subscribed) {
+
+      Serial.print("Subscribed to: ");
+      Serial.println(commandTopic);
+
+    } else {
+
+      Serial.println("MQTT subscription failed.");
+    }
+
+    return true;
+
+  } else {
+
+    Serial.print("MQTT connection failed. State: ");
     Serial.println(mqttClient.state());
+
+    return false;
   }
 }
 
-// Publish simulated luminosity and LED state
+// =====================================================
+// 10. TELEMETRY
+// =====================================================
+
 void publishTelemetry() {
+
   if (!mqttClient.connected()) {
     return;
   }
 
-  float luminosity = getSimulatedLuminosity();
+  char timestamp[30];
 
-  char payload[192];
+  if (!getTimestamp(timestamp, sizeof(timestamp))) {
 
-  snprintf(
-    payload,
-    sizeof(payload),
-    "{\"deviceId\":\"%s\",\"source\":\"simulated\","
-    "\"luminosity\":%.2f,\"led\":%s}",
-    DEVICE_ID,
-    luminosity,
-    ledState ? "true" : "false"
+    if (millis() - lastTimeWarning >= 10000) {
+
+      Serial.println(
+        "Waiting for NTP time synchronization..."
+      );
+
+      lastTimeWarning = millis();
+    }
+
+    return;
+  }
+
+  int luminosity = readLuminosity();
+
+  JsonDocument doc;
+
+  doc["deviceId"] = DEVICE_ID;
+  doc["timestamp"] = timestamp;
+  doc["source"] =
+    USE_REAL_SENSOR ? "real" : "simulated";
+
+  doc["luminosity"] = luminosity;
+  doc["led"] = ledState;
+
+  char buffer[256];
+
+  size_t payloadSize = serializeJson(
+    doc,
+    buffer,
+    sizeof(buffer)
   );
 
   bool published = mqttClient.publish(
-    telemetryTopic,
-    payload,
-    false
+    telemetryTopic.c_str(),
+    buffer,
+    payloadSize
   );
 
   if (published) {
-    Serial.print("Telemetry: ");
-    Serial.println(payload);
+
+    Serial.println("Telemetry published:");
+    Serial.println(buffer);
+
   } else {
-    Serial.println("Telemetry publication failed");
+
+    Serial.println("Telemetry publishing failed.");
   }
 }
+
+// =====================================================
+// 11. SETUP
+// =====================================================
 
 void setup() {
+
   Serial.begin(115200);
 
+  Serial.println();
+  Serial.println("================================");
+  Serial.println("SMART STREET LIGHTING SYSTEM");
+  Serial.println("Subject 15 - Team A");
+  Serial.println("Device: lamp-01");
+  Serial.println("================================");
+
   pinMode(LED_PIN, OUTPUT);
-  digitalWrite(LED_PIN, LOW);
+  setLED(false);
 
-  snprintf(
-    telemetryTopic,
-    sizeof(telemetryTopic),
-    "%s/%s/telemetry",
-    TOPIC_PREFIX,
-    DEVICE_ID
+  telemetryTopic =
+    String(MQTT_PREFIX) +
+    "/" + DEVICE_ID +
+    "/telemetry";
+
+  commandTopic =
+    String(MQTT_PREFIX) +
+    "/" + DEVICE_ID +
+    "/command";
+
+  statusTopic =
+    String(MQTT_PREFIX) +
+    "/" + DEVICE_ID +
+    "/status";
+
+  Serial.print("Telemetry topic: ");
+  Serial.println(telemetryTopic);
+
+  Serial.print("Command topic: ");
+  Serial.println(commandTopic);
+
+  Serial.print("Status topic: ");
+  Serial.println(statusTopic);
+
+  Serial.println("Luminosity source: simulated");
+
+  mqttClient.setServer(
+    MQTT_SERVER,
+    MQTT_PORT
   );
 
-  snprintf(
-    commandTopic,
-    sizeof(commandTopic),
-    "%s/%s/command",
-    TOPIC_PREFIX,
-    DEVICE_ID
-  );
-
-  mqttClient.setServer(MQTT_SERVER, MQTT_PORT);
   mqttClient.setCallback(mqttCallback);
   mqttClient.setBufferSize(512);
+  mqttClient.setKeepAlive(30);
+  mqttClient.setSocketTimeout(3);
 
-  connectWiFi();
+  configTime(
+    0,
+    0,
+    "pool.ntp.org",
+    "time.google.com"
+  );
 
-  Serial.println("Smart Street Lighting firmware ready");
-  Serial.println("Luminosity source: SIMULATED");
+  startWiFi();
+
+  lastMqttAttempt =
+    millis() - MQTT_RECONNECT_INTERVAL;
+
+  Serial.println("Setup completed.");
 }
 
-void loop() {
-  if (WiFi.status() != WL_CONNECTED) {
-    WiFi.reconnect();
-  }
+// =====================================================
+// 12. MAIN LOOP
+// =====================================================
 
-  reconnectMQTT();
+void loop() {
+
+  maintainWiFi();
+
+  if (
+    WiFi.status() == WL_CONNECTED &&
+    !mqttClient.connected()
+  ) {
+
+    if (
+      millis() - lastMqttAttempt >=
+      MQTT_RECONNECT_INTERVAL
+    ) {
+
+      lastMqttAttempt = millis();
+      connectMQTT();
+    }
+  }
 
   if (mqttClient.connected()) {
     mqttClient.loop();
-
-    if (millis() - lastTelemetry >= TELEMETRY_INTERVAL) {
-      lastTelemetry = millis();
-      publishTelemetry();
-    }
   }
+
+  if (
+    mqttClient.connected() &&
+    millis() - lastTelemetry >= TELEMETRY_INTERVAL
+  ) {
+
+    lastTelemetry = millis();
+    publishTelemetry();
+  }
+
+  delay(10);
 }

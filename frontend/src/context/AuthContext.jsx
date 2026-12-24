@@ -1,19 +1,17 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import api from "../services/api";
-
-const AuthContext = createContext(null);
+import AuthContext from "./AuthContextValue";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() =>
+    Boolean(localStorage.getItem("ssl_token"))
+  );
 
   useEffect(() => {
     const token = localStorage.getItem("ssl_token");
 
-    if (!token) {
-      setLoading(false);
-      return;
-    }
+    if (!token) return;
 
     api.get("/auth/me")
       .then((response) => setUser(response.data.user))
@@ -47,10 +45,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) throw new Error("useAuth must be used inside AuthProvider");
-  return context;
 }

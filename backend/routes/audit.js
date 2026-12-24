@@ -13,20 +13,46 @@ router.use(authenticateToken, requireRole("ADMIN"));
 // Consult audit history: ADMIN only.
 router.get("/", async (req, res) => {
   try {
-    const page = req.query.page === undefined
-      ? 1
-      : Number(req.query.page);
+    const readString = (name) => {
+      const value = req.query[name];
 
-    const limit = req.query.limit === undefined
-      ? 50
-      : Number(req.query.limit);
+      if (value === undefined) return undefined;
+
+      if (typeof value !== "string" || !value.trim()) {
+        return null;
+      }
+
+      return value.trim();
+    };
+
+    const rawPage = readString("page");
+    const rawLimit = readString("limit");
+
+    if (rawPage === null || rawLimit === null) {
+      return res.status(400).json({
+        error: "Invalid pagination parameters"
+      });
+    }
 
     if (
-      !Number.isInteger(page) ||
+      (rawPage !== undefined && !/^\d+$/.test(rawPage)) ||
+      (rawLimit !== undefined && !/^\d+$/.test(rawLimit))
+    ) {
+      return res.status(400).json({
+        error: "Invalid pagination parameters"
+      });
+    }
+
+    const page = rawPage === undefined ? 1 : Number(rawPage);
+    const limit = rawLimit === undefined ? 50 : Number(rawLimit);
+
+    if (
+      !Number.isSafeInteger(page) ||
       page < 1 ||
-      !Number.isInteger(limit) ||
+      !Number.isSafeInteger(limit) ||
       limit < 1 ||
-      limit > 200
+      limit > 200 ||
+      !Number.isSafeInteger((page - 1) * limit)
     ) {
       return res.status(400).json({
         error: "Invalid pagination parameters"
@@ -35,51 +61,56 @@ router.get("/", async (req, res) => {
 
     const filter = {};
 
-    if (req.query.action !== undefined) {
-      if (!req.query.action.trim()) {
+    for (const name of ["action", "resourceType", "resourceId"]) {
+      const value = readString(name);
+
+      if (value === null) {
         return res.status(400).json({
-          error: "Invalid action filter"
+          error: `Invalid ${name} filter`
         });
       }
 
-      filter.action = req.query.action.trim();
-    }
-
-    if (req.query.resourceType !== undefined) {
-      if (!req.query.resourceType.trim()) {
-        return res.status(400).json({
-          error: "Invalid resourceType filter"
-        });
+      if (value !== undefined) {
+        filter[name] = value;
       }
-
-      filter.resourceType = req.query.resourceType.trim();
     }
 
-    if (req.query.resourceId !== undefined) {
-      if (!req.query.resourceId.trim()) {
-        return res.status(400).json({
-          error: "Invalid resourceId filter"
-        });
-      }
+    const outcome = readString("outcome");
 
-      filter.resourceId = req.query.resourceId.trim();
+    if (
+      outcome === null ||
+      (outcome !== undefined &&
+        !["SUCCESS", "FAILURE"].includes(outcome))
+    ) {
+      return res.status(400).json({
+        error: "Invalid outcome filter"
+      });
     }
 
-    if (req.query.outcome !== undefined) {
-      if (!["SUCCESS", "FAILURE"].includes(req.query.outcome)) {
-        return res.status(400).json({
-          error: "Invalid outcome filter"
-        });
-      }
-
-      filter.outcome = req.query.outcome;
+    if (outcome !== undefined) {
+      filter.outcome = outcome;
     }
 
-    if (req.query.from !== undefined || req.query.to !== undefined) {
+    const rawFrom = readString("from");
+    const rawTo = readString("to");
+
+    if (rawFrom === null) {
+      return res.status(400).json({
+        error: "Invalid from date"
+      });
+    }
+
+    if (rawTo === null) {
+      return res.status(400).json({
+        error: "Invalid to date"
+      });
+    }
+
+    if (rawFrom !== undefined || rawTo !== undefined) {
       const createdAt = {};
 
-      if (req.query.from !== undefined) {
-        const from = new Date(req.query.from);
+      if (rawFrom !== undefined) {
+        const from = new Date(rawFrom);
 
         if (Number.isNaN(from.getTime())) {
           return res.status(400).json({
@@ -90,8 +121,8 @@ router.get("/", async (req, res) => {
         createdAt.$gte = from;
       }
 
-      if (req.query.to !== undefined) {
-        const to = new Date(req.query.to);
+      if (rawTo !== undefined) {
+        const to = new Date(rawTo);
 
         if (Number.isNaN(to.getTime())) {
           return res.status(400).json({

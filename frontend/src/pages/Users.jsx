@@ -1,5 +1,4 @@
-
-import { useState } from "react";
+﻿import { useEffect, useState } from "react";
 import {
   Users as UsersIcon,
   UserPlus,
@@ -7,53 +6,84 @@ import {
   ShieldCheck,
   User,
   Pencil,
-  Trash2,
   X,
   Check,
 } from "lucide-react";
+import api from "../services/api";
 
-const initialUsers = [
-  {
-    id: 1,
-    name: "Admin Principal",
-    email: "admin@smartlight.com",
-    role: "ADMIN",
-    active: true,
-  },
-  {
-    id: 2,
-    name: "Ahmed Benali",
-    email: "ahmed@example.com",
-    role: "USER",
-    active: true,
-  },
-  {
-    id: 3,
-    name: "Sara Amrani",
-    email: "sara@example.com",
-    role: "USER",
-    active: true,
-  },
-  {
-    id: 4,
-    name: "Youssef Karim",
-    email: "youssef@example.com",
-    role: "USER",
-    active: false,
-  },
-];
+function normalizeUser(user) {
+  return {
+    id: user._id || user.id,
+    name: user.name || "",
+    email: user.email || "",
+    role: user.role || "USER",
+    active: Boolean(user.active),
+  };
+}
 
 function Users() {
-  const [users, setUsers] = useState(initialUsers);
+  const [users, setUsers] = useState([]);
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [busyId, setBusyId] = useState(null);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   const [form, setForm] = useState({
     name: "",
     email: "",
-    role: "USER",
+    password: "",
   });
+
+  const loadUsers = async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const response = await api.get("/users");
+      const data = Array.isArray(response.data) ? response.data : [];
+      setUsers(data.map(normalizeUser));
+    } catch (err) {
+      setError(
+        err.response?.data?.error ||
+        "Impossible de charger les utilisateurs. Vérifiez votre connexion."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const initialLoad = async () => {
+      try {
+        const response = await api.get("/users");
+        if (!cancelled) {
+          const data = Array.isArray(response.data) ? response.data : [];
+          setUsers(data.map(normalizeUser));
+          setError("");
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err.response?.data?.error ||
+            "Impossible de charger les utilisateurs. Vérifiez votre connexion."
+          );
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    initialLoad();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const filteredUsers = users.filter((user) =>
     `${user.name} ${user.email} ${user.role}`
@@ -63,7 +93,9 @@ function Users() {
 
   const openAddForm = () => {
     setEditingId(null);
-    setForm({ name: "", email: "", role: "USER" });
+    setForm({ name: "", email: "", password: "" });
+    setError("");
+    setNotice("");
     setShowForm(true);
   };
 
@@ -72,54 +104,89 @@ function Users() {
     setForm({
       name: user.name,
       email: user.email,
-      role: user.role,
+      password: "",
     });
+    setError("");
+    setNotice("");
     setShowForm(true);
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setSubmitting(true);
+    setError("");
+    setNotice("");
 
-    if (editingId !== null) {
+    try {
+      if (editingId) {
+        const response = await api.patch(`/users/${editingId}/email`, {
+          email: form.email.trim(),
+        });
+
+        const updatedUser = normalizeUser(response.data.user);
+        setUsers((previous) =>
+          previous.map((user) =>
+            user.id === editingId ? updatedUser : user
+          )
+        );
+        setNotice("Adresse e-mail mise à jour avec succès.");
+      } else {
+        const response = await api.post("/users", {
+          name: form.name.trim(),
+          email: form.email.trim(),
+          password: form.password,
+        });
+
+        const createdUser = normalizeUser(response.data.user);
+        setUsers((previous) => [createdUser, ...previous]);
+        setNotice("Utilisateur créé avec succès.");
+      }
+
+      setShowForm(false);
+      setForm({ name: "", email: "", password: "" });
+      await loadUsers();
+    } catch (err) {
+      setError(
+        err.response?.data?.error ||
+        "L'opération a échoué. Vérifiez les informations saisies."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const toggleStatus = async (user) => {
+    if (user.role !== "USER") return;
+
+    setBusyId(user.id);
+    setError("");
+    setNotice("");
+
+    try {
+      const response = await api.patch(`/users/${user.id}/status`, {
+        active: !user.active,
+      });
+
+      const updatedUser = normalizeUser(response.data.user);
       setUsers((previous) =>
-        previous.map((user) =>
-          user.id === editingId ? { ...user, ...form } : user
+        previous.map((item) =>
+          item.id === user.id ? updatedUser : item
         )
       );
-    } else {
-      setUsers((previous) => [
-        ...previous,
-        {
-          id: Date.now(),
-          ...form,
-          active: true,
-        },
-      ]);
-    }
 
-    setShowForm(false);
-  };
-
-  const deleteUser = (id) => {
-    const confirmed = window.confirm(
-      "Voulez-vous vraiment supprimer cet utilisateur ?"
-    );
-
-    if (confirmed) {
-      setUsers((previous) =>
-        previous.filter((user) => user.id !== id)
+      setNotice(
+        updatedUser.active
+          ? "Compte utilisateur activé."
+          : "Compte utilisateur désactivé."
       );
+    } catch (err) {
+      setError(
+        err.response?.data?.error ||
+        "Impossible de modifier le statut de cet utilisateur."
+      );
+    } finally {
+      setBusyId(null);
     }
-  };
-
-  const toggleStatus = (id) => {
-    setUsers((previous) =>
-      previous.map((user) =>
-        user.id === id
-          ? { ...user, active: !user.active }
-          : user
-      )
-    );
   };
 
   const activeCount = users.filter((user) => user.active).length;
@@ -127,7 +194,6 @@ function Users() {
 
   return (
     <main className="users-page">
-
       <section className="page-heading">
         <div>
           <h1>
@@ -144,14 +210,14 @@ function Users() {
         </button>
       </section>
 
-      {/* Statistics */}
+      {error && <p className="error-message" role="alert">{error}</p>}
+      {notice && <p className="success-message" role="status">{notice}</p>}
+
       <section className="alert-summary">
         <div className="stat-card">
           <div className="stat-top">
             <span>Total users</span>
-            <div className="stat-icon">
-              <UsersIcon size={20} />
-            </div>
+            <div className="stat-icon"><UsersIcon size={20} /></div>
           </div>
           <div className="stat-value">{users.length}</div>
           <p className="stat-description">Registered accounts</p>
@@ -160,9 +226,7 @@ function Users() {
         <div className="stat-card">
           <div className="stat-top">
             <span>Active users</span>
-            <div className="stat-icon green-icon">
-              <Check size={20} />
-            </div>
+            <div className="stat-icon green-icon"><Check size={20} /></div>
           </div>
           <div className="stat-value">{activeCount}</div>
           <p className="stat-description">Enabled accounts</p>
@@ -171,9 +235,7 @@ function Users() {
         <div className="stat-card">
           <div className="stat-top">
             <span>Administrators</span>
-            <div className="stat-icon">
-              <ShieldCheck size={20} />
-            </div>
+            <div className="stat-icon"><ShieldCheck size={20} /></div>
           </div>
           <div className="stat-value">{adminCount}</div>
           <p className="stat-description">Admin permissions</p>
@@ -182,24 +244,18 @@ function Users() {
         <div className="stat-card">
           <div className="stat-top">
             <span>Standard users</span>
-            <div className="stat-icon">
-              <User size={20} />
-            </div>
+            <div className="stat-icon"><User size={20} /></div>
           </div>
           <div className="stat-value">{users.length - adminCount}</div>
           <p className="stat-description">User permissions</p>
         </div>
       </section>
 
-      {/* Users table */}
       <section className="content-card users-list-card">
-
         <div className="devices-toolbar">
           <div>
             <h2>All accounts</h2>
-            <p className="muted">
-              Manage your platform members
-            </p>
+            <p className="muted">Manage your platform members</p>
           </div>
 
           <div className="search-box">
@@ -208,7 +264,7 @@ function Users() {
               type="text"
               placeholder="Search users..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(event) => setSearch(event.target.value)}
             />
           </div>
         </div>
@@ -226,7 +282,11 @@ function Users() {
             </thead>
 
             <tbody>
-              {filteredUsers.map((user) => (
+              {loading ? (
+                <tr>
+                  <td colSpan="5">Loading users...</td>
+                </tr>
+              ) : filteredUsers.map((user) => (
                 <tr key={user.id}>
                   <td>
                     <div className="device-name">
@@ -252,30 +312,31 @@ function Users() {
 
                   <td>
                     <button
+                      type="button"
                       className={`user-status ${user.active ? "active" : "inactive"}`}
-                      onClick={() => toggleStatus(user.id)}
+                      onClick={() => toggleStatus(user)}
+                      disabled={user.role !== "USER" || busyId === user.id}
+                      title={
+                        user.role === "ADMIN"
+                          ? "Administrator status cannot be changed here"
+                          : "Change account status"
+                      }
                     >
-                      {user.active ? "Active" : "Inactive"}
+                      {busyId === user.id
+                        ? "..."
+                        : user.active ? "Active" : "Inactive"}
                     </button>
                   </td>
 
                   <td>
                     <div className="user-actions">
                       <button
+                        type="button"
                         className="action-icon edit"
-                        title="Edit user"
+                        title="Edit email address"
                         onClick={() => openEditForm(user)}
                       >
                         <Pencil size={15} />
-                      </button>
-
-                      <button
-                        className="action-icon delete"
-                        title="Delete user"
-                        onClick={() => deleteUser(user.id)}
-                        disabled={user.email === "admin@smartlight.com"}
-                      >
-                        <Trash2 size={15} />
                       </button>
                     </div>
                   </td>
@@ -284,7 +345,7 @@ function Users() {
             </tbody>
           </table>
 
-          {filteredUsers.length === 0 && (
+          {!loading && filteredUsers.length === 0 && (
             <p className="empty-devices">No users found.</p>
           )}
         </div>
@@ -294,15 +355,16 @@ function Users() {
         </p>
       </section>
 
-      {/* Add / Edit modal */}
       {showForm && (
         <div className="user-modal-overlay">
           <form className="user-modal" onSubmit={handleSubmit}>
             <div className="user-modal-heading">
               <div>
-                <h2>{editingId ? "Edit user" : "Add new user"}</h2>
+                <h2>{editingId ? "Edit user email" : "Add new user"}</h2>
                 <p className="muted">
-                  Enter the account information below.
+                  {editingId
+                    ? "Only the email address will be changed."
+                    : "Create a standard user account."}
                 </p>
               </div>
 
@@ -310,62 +372,93 @@ function Users() {
                 type="button"
                 className="action-icon"
                 onClick={() => setShowForm(false)}
+                disabled={submitting}
+                aria-label="Close"
               >
                 <X size={19} />
               </button>
             </div>
 
-            <label>
-              Full name
-              <input
-                required
-                type="text"
-                placeholder="Enter full name"
-                value={form.name}
-                onChange={(e) =>
-                  setForm({ ...form, name: e.target.value })
-                }
-              />
-            </label>
+            {!editingId && (
+              <label>
+                Full name
+                <input
+                  required
+                  type="text"
+                  minLength="2"
+                  maxLength="80"
+                  placeholder="Enter full name"
+                  value={form.name}
+                  onChange={(event) =>
+                    setForm({ ...form, name: event.target.value })
+                  }
+                />
+              </label>
+            )}
+
+            {editingId && (
+              <label>
+                Full name
+                <input type="text" value={form.name} disabled readOnly />
+              </label>
+            )}
 
             <label>
               Email address
               <input
                 required
                 type="email"
+                maxLength="254"
                 placeholder="name@example.com"
                 value={form.email}
-                onChange={(e) =>
-                  setForm({ ...form, email: e.target.value })
+                onChange={(event) =>
+                  setForm({ ...form, email: event.target.value })
                 }
               />
             </label>
 
-            <label>
-              User role
-              <select
-                value={form.role}
-                onChange={(e) =>
-                  setForm({ ...form, role: e.target.value })
-                }
-              >
-                <option value="USER">USER</option>
-                <option value="ADMIN">ADMIN</option>
-              </select>
-            </label>
+            {!editingId && (
+              <label>
+                Password (minimum 12 characters)
+                <input
+                  required
+                  type="password"
+                  minLength="12"
+                  autoComplete="new-password"
+                  placeholder="Enter a temporary password"
+                  value={form.password}
+                  onChange={(event) =>
+                    setForm({ ...form, password: event.target.value })
+                  }
+                />
+              </label>
+            )}
+
+            {editingId && (
+              <p className="muted">
+                The account password and role will remain unchanged.
+              </p>
+            )}
 
             <div className="user-modal-actions">
               <button
                 type="button"
                 className="cancel-button"
                 onClick={() => setShowForm(false)}
+                disabled={submitting}
               >
                 Cancel
               </button>
 
-              <button type="submit" className="add-user-button">
+              <button
+                type="submit"
+                className="add-user-button"
+                disabled={submitting}
+              >
                 <Check size={16} />
-                {editingId ? "Save changes" : "Create user"}
+                {submitting
+                  ? "Saving..."
+                  : editingId ? "Save email" : "Create user"}
               </button>
             </div>
           </form>

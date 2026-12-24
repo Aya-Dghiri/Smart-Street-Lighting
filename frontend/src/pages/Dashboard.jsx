@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Lightbulb, Activity, Sun, Leaf, ArrowUpRight,
   Wifi, AlertTriangle, Zap
@@ -58,7 +58,7 @@ function Dashboard() {
   }, []);
 
   useEffect(() => {
-    loadData();
+    void Promise.resolve().then(loadData);
     const interval = setInterval(loadData, 15000);
     return () => clearInterval(interval);
   }, [loadData]);

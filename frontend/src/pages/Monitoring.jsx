@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Search, Lightbulb, Wifi, WifiOff,
   Power, SlidersHorizontal
@@ -57,7 +57,7 @@ function Monitoring() {
   }, []);
 
   useEffect(() => {
-    loadDevices();
+    void Promise.resolve().then(loadDevices);
     const interval = setInterval(loadDevices, 5000);
     return () => clearInterval(interval);
   }, [loadDevices]);
@@ -173,7 +173,7 @@ function Monitoring() {
               <tr>
                 <th>Device</th>
                 <th>Location</th>
-                <th>Luminosity</th>
+                <th>Luminosity (%)</th>
                 <th>Connection</th>
                 <th>Mode</th>
                 <th>LED Control</th>
@@ -201,7 +201,7 @@ function Monitoring() {
                     <td>{device.location || "Not specified"}</td>
                     <td>
                       <strong>
-                        {measurement ? `${measurement.luminosity} lx` : "—"}
+                        {measurement ? `${measurement.luminosity} %` : "—"}
                       </strong>
                     </td>
                     <td>
