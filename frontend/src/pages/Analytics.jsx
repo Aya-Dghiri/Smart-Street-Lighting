@@ -48,7 +48,9 @@ export default function Analytics() {
   const average = stats?.averageLuminosity;
   const chartMap = new Map();
 
-  records.forEach((record) => {
+  [...records]
+    .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp))
+    .forEach((record) => {
     const date = new Date(record.timestamp);
     if (Number.isNaN(date.getTime())) return;
     const key = date.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
@@ -72,7 +74,7 @@ export default function Analytics() {
       <section className="page-heading">
         <div>
           <h1>Analytics</h1>
-          <p className="date-label">Analyse basée sur les données réelles du système</p>
+          <p className="date-label">Analyse basée sur les données enregistrées du système</p>
         </div>
       </section>
 
@@ -97,7 +99,7 @@ export default function Analytics() {
             </div>
             <div className="stat-card">
               <div className="stat-top"><span className="stat-icon">↗</span></div>
-              <div className="stat-value">{format(energy?.savingPercentage)}%</div>
+              <div className="stat-value">{energy?.coveredHours > 0 ? `${format(energy.savingPercentage)}%` : "—"}</div>
               <p className="stat-description">Économie énergétique estimée</p>
             </div>
           </section>
@@ -136,8 +138,8 @@ export default function Analytics() {
                 <ResponsiveContainer width="100%" height={260}>
                   <PieChart>
                     <Pie data={availabilityData} dataKey="value" nameKey="name" outerRadius={85} label>
-                      {availabilityData.map((entry, index) => (
-                        <Cell key={entry.name} fill={index === 0 ? "#22a06b" : "#dc6464"} />
+                      {availabilityData.map((entry) => (
+                        <Cell key={entry.name} fill={entry.name === "En ligne" ? "#22a06b" : "#dc6464"} />
                       ))}
                     </Pie>
                     <Tooltip />

@@ -62,7 +62,6 @@ export default function Settings() {
         offTime: selectedDevice.schedule?.offTime || "06:00",
         timezone: selectedDevice.schedule?.timezone || "Africa/Casablanca"
       });
-      setMessage("");
     });
 
     return () => {
@@ -144,7 +143,7 @@ export default function Settings() {
           </div>
           <div className="settings-field">
             <label htmlFor="device-select">Lampadaire</label>
-            <select id="device-select" value={deviceId} onChange={(event) => setDeviceId(event.target.value)}>
+            <select id="device-select" value={deviceId} onChange={(event) => { setDeviceId(event.target.value); setMessage(""); setError(""); }}>
               {devices.length === 0 && <option value="">Aucun appareil disponible</option>}
               {devices.map((device) => (
                 <option key={device.deviceId} value={device.deviceId}>

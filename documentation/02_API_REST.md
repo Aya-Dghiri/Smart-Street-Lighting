@@ -1,13 +1,13 @@
 
 # 02 - Documentation des API REST
 
-## 1. Pr‚sentation g‚n‚rale
+## 1. PrÃ©sentation gÃ©nÃ©rale
 
-Le backend du systŠme Smart Street Lighting expose une API REST qui assure la communication entre l'interface utilisateur et les diff‚rents services de l'application. Elle permet notamment de g‚rer les lampadaires, de consulter les mesures collect‚es, de transmettre des commandes, de configurer les paramŠtres d'automatisation et de suivre les alertes g‚n‚r‚es par le systŠme.
+Le backend du systÃ¨me Smart Street Lighting expose une API REST qui assure la communication entre l'interface utilisateur et les diffÃ©rents services de l'application. Elle permet notamment de gÃ©rer les lampadaires, de consulter les mesures collectÃ©es, de transmettre des commandes, de configurer les paramÃ¨tres d'automatisation et de suivre les alertes gÃ©nÃ©rÃ©es par le systÃ¨me.
 
-Les ‚changes entre le client et le serveur utilisent le format JSON. Les requˆtes sont trait‚es par une application Node.js d‚velopp‚e avec Express, tandis que MongoDB assure la persistance des donn‚es.
+Les Ã©changes entre le client et le serveur utilisent le format JSON. Les requÃªtes sont traitÃ©es par une application Node.js dÃ©veloppÃ©e avec Express, tandis que MongoDB assure la persistance des donnÃ©es.
 
-Les routes principales sont organis‚es par fonctionnalit‚ et regroup‚es sous le pr‚fixe `/api`.
+Les routes principales sont organisÃ©es par fonctionnalitÃ© et regroupÃ©es sous le prÃ©fixe `/api`.
 
 **Adresse locale du serveur :**
 
@@ -17,39 +17,39 @@ http://localhost:3000
 
 ## 2. Principes d'authentification et d'autorisation
 
-L'accŠs aux fonctionnalit‚s prot‚g‚es repose sur un m‚canisme d'authentification utilisant les JSON Web Tokens (JWT).
+L'accÃ¨s aux fonctionnalitÃ©s protÃ©gÃ©es repose sur un mÃ©canisme d'authentification utilisant les JSON Web Tokens (JWT).
 
-Lorsqu'un utilisateur fournit des identifiants valides … l'endpoint de connexion, le serveur v‚rifie son mot de passe … l'aide de bcrypt, puis g‚nŠre un token JWT dont la dur‚e de validit‚ est de deux heures.
+Lorsqu'un utilisateur fournit des identifiants valides Ã  l'endpoint de connexion, le serveur vÃ©rifie son mot de passe Ã  l'aide de bcrypt, puis gÃ©nÃ¨re un token JWT dont la durÃ©e de validitÃ© est de deux heures.
 
-Pour acc‚der aux routes prot‚g‚es, le client doit transmettre ce token dans l'en-tˆte HTTP `Authorization` :
+Pour accÃ©der aux routes protÃ©gÃ©es, le client doit transmettre ce token dans l'en-tÃªte HTTP `Authorization` :
 
 ```http
 Authorization: Bearer VOTRE_TOKEN_JWT
 ```
 
-A chaque requˆte prot‚g‚e, le middleware d'authentification v‚rifie la validit‚ du token et contr“le ‚galement que le compte correspondant existe toujours et reste actif.
+A chaque requÃªte protÃ©gÃ©e, le middleware d'authentification vÃ©rifie la validitÃ© du token et contrÃ´le Ã©galement que le compte correspondant existe toujours et reste actif.
 
-Le systŠme distingue deux r“les :
+Le systÃ¨me distingue deux rÃ´les :
 
-- **ADMIN :** dispose des droits d'administration sur les utilisateurs, les appareils, les paramŠtres, les alertes et les journaux d'audit.
-- **USER :** accŠde uniquement aux lampadaires qui lui ont ‚t‚ attribu‚s et aux fonctionnalit‚s autoris‚es sur ces appareils.
+- **ADMIN :** dispose des droits d'administration sur les utilisateurs, les appareils, les paramÃ¨tres, les alertes et les journaux d'audit.
+- **USER :** accÃ¨de uniquement aux lampadaires qui lui ont Ã©tÃ© attribuÃ©s et aux fonctionnalitÃ©s autorisÃ©es sur ces appareils.
 
-Une requˆte non authentifi‚e ou accompagn‚e d'un token invalide est refus‚e. Un utilisateur qui ne possŠde pas les permissions n‚cessaires re‡oit une r‚ponse d'accŠs interdit.
+Une requÃªte non authentifiÃ©e ou accompagnÃ©e d'un token invalide est refusÃ©e. Un utilisateur qui ne possÃ¨de pas les permissions nÃ©cessaires reÃ§oit une rÃ©ponse d'accÃ¨s interdit.
 
 ## 3. API d'authentification
 
-Les routes d'authentification sont regroup‚es sous `/api/auth`.
+Les routes d'authentification sont regroupÃ©es sous `/api/auth`.
 
 ### 3.1 Connexion
 
-| l‚ment | Description |
+| Ã‰lÃ©ment | Description |
 |---|---|
-| M‚thode | POST |
+| MÃ©thode | POST |
 | Endpoint | `/api/auth/login` |
 | Authentification | Non requise |
 | Fonction | Authentifier un utilisateur |
 
-**Corps de la requˆte :**
+**Corps de la requÃªte :**
 
 ```json
 {
@@ -58,9 +58,9 @@ Les routes d'authentification sont regroup‚es sous `/api/auth`.
 }
 ```
 
-L'adresse ‚lectronique est normalis‚e avant la recherche dans la base de donn‚es. Le mot de passe est compar‚ … son empreinte enregistr‚e.
+L'adresse Ã©lectronique est normalisÃ©e avant la recherche dans la base de donnÃ©es. Le mot de passe est comparÃ© Ã  son empreinte enregistrÃ©e.
 
-**R‚ponse en cas de succŠs (200) :**
+**RÃ©ponse en cas de succÃ¨s (200) :**
 
 ```json
 {
@@ -77,31 +77,31 @@ L'adresse ‚lectronique est normalis‚e avant la recherche dans la base de donn‚es
 
 En cas d'identifiants incorrects ou de compte inactif, le serveur retourne une erreur HTTP 401.
 
-### 3.2 Consultation du profil connect‚
+### 3.2 Consultation du profil connectÃ©
 
-| l‚ment | Description |
+| Ã‰lÃ©ment | Description |
 |---|---|
-| M‚thode | GET |
+| MÃ©thode | GET |
 | Endpoint | `/api/auth/me` |
 | Authentification | JWT requis |
-| Fonction | R‚cup‚rer les informations de l'utilisateur connect‚ |
+| Fonction | RÃ©cupÃ©rer les informations de l'utilisateur connectÃ© |
 
-Cette route permet notamment … l'interface de connaŒtre l'identit‚ et le r“le de l'utilisateur authentifi‚.
+Cette route permet notamment Ã  l'interface de connaÃ®tre l'identitÃ© et le rÃ´le de l'utilisateur authentifiÃ©.
 
 ## 4. API de gestion des utilisateurs
 
-Les routes de gestion des utilisateurs sont regroup‚es sous `/api/users`. Elles sont exclusivement r‚serv‚es aux administrateurs.
+Les routes de gestion des utilisateurs sont regroupÃ©es sous `/api/users`. Elles sont exclusivement rÃ©servÃ©es aux administrateurs.
 
-### 4.1 Cr‚ation d'un utilisateur
+### 4.1 CrÃ©ation d'un utilisateur
 
-| l‚ment | Description |
+| Ã‰lÃ©ment | Description |
 |---|---|
-| M‚thode | POST |
+| MÃ©thode | POST |
 | Endpoint | `/api/users` |
 | Autorisation | ADMIN |
-| Fonction | Cr‚er un compte utilisateur |
+| Fonction | CrÃ©er un compte utilisateur |
 
-**Corps de la requˆte :**
+**Corps de la requÃªte :**
 
 ```json
 {
@@ -111,33 +111,33 @@ Les routes de gestion des utilisateurs sont regroup‚es sous `/api/users`. Elles 
 }
 ```
 
-Le nom doit contenir au moins deux caractŠres et le mot de passe doit comporter au minimum douze caractŠres. Le r“le attribu‚ automatiquement au compte est `USER`.
+Le nom doit contenir au moins deux caractÃ¨res et le mot de passe doit comporter au minimum douze caractÃ¨res. Le rÃ´le attribuÃ© automatiquement au compte est `USER`.
 
-Le mot de passe est hach‚ avec bcrypt avant son enregistrement. Il n'est jamais renvoy‚ dans la r‚ponse de l'API.
+Le mot de passe est hachÃ© avec bcrypt avant son enregistrement. Il n'est jamais renvoyÃ© dans la rÃ©ponse de l'API.
 
-**R‚ponse attendue (201) :** confirmation de cr‚ation et informations du nouvel utilisateur.
+**RÃ©ponse attendue (201) :** confirmation de crÃ©ation et informations du nouvel utilisateur.
 
 ### 4.2 Consultation des utilisateurs
 
-| l‚ment | Description |
+| Ã‰lÃ©ment | Description |
 |---|---|
-| M‚thode | GET |
+| MÃ©thode | GET |
 | Endpoint | `/api/users` |
 | Autorisation | ADMIN |
 | Fonction | Afficher la liste des utilisateurs |
 
-Les mots de passe ne sont pas inclus dans les donn‚es retourn‚es.
+Les mots de passe ne sont pas inclus dans les donnÃ©es retournÃ©es.
 
-### 4.3 Activation ou d‚sactivation d'un compte
+### 4.3 Activation ou dÃ©sactivation d'un compte
 
-| l‚ment | Description |
+| Ã‰lÃ©ment | Description |
 |---|---|
-| M‚thode | PATCH |
+| MÃ©thode | PATCH |
 | Endpoint | `/api/users/:userId/status` |
 | Autorisation | ADMIN |
-| Fonction | Modifier l'‚tat d'un compte utilisateur |
+| Fonction | Modifier l'Ã©tat d'un compte utilisateur |
 
-**Corps de la requˆte :**
+**Corps de la requÃªte :**
 
 ```json
 {
@@ -145,35 +145,52 @@ Les mots de passe ne sont pas inclus dans les donn‚es retourn‚es.
 }
 ```
 
-La valeur `true` active le compte et la valeur `false` le d‚sactive. Seuls les comptes poss‚dant le r“le `USER` sont concern‚s par cette op‚ration.
+La valeur `true` active le compte et la valeur `false` le dÃ©sactive. Seuls les comptes possÃ©dant le rÃ´le `USER` sont concernÃ©s par cette opÃ©ration.
 
-Un compte d‚sactiv‚ ne peut plus acc‚der aux routes prot‚g‚es, mˆme s'il possŠde un ancien token encore valide.
+Un compte dÃ©sactivÃ© ne peut plus accÃ©der aux routes protÃ©gÃ©es, mÃªme s'il possÃ¨de un ancien token encore valide.
+
+### Modifier l'adresse e-mail d'un compte
+
+| Ã‰lÃ©ment | Description |
+|---|---|
+| MÃ©thode | PATCH |
+| Endpoint | `/api/users/:userId/email` |
+| Autorisation | ADMIN |
+| Fonction | Modifier l'adresse e-mail d'un compte existant |
+
+**Corps de la requÃªte :**
+
+```json
+{
+  "email": "user@example.com"
+}
+```
 
 ## 5. API de gestion des lampadaires
 
-Les op‚rations relatives aux appareils sont directement d‚finies dans `server.js`. Elles utilisent le pr‚fixe `/api/devices`.
+Les opÃ©rations relatives aux appareils sont directement dÃ©finies dans `server.js`. Elles utilisent le prÃ©fixe `/api/devices`.
 
 ### 5.1 Consultation de la liste des lampadaires
 
-| l‚ment | Description |
+| Ã‰lÃ©ment | Description |
 |---|---|
-| M‚thode | GET |
+| MÃ©thode | GET |
 | Endpoint | `/api/devices` |
 | Authentification | JWT requis |
 | Fonction | Consulter les appareils accessibles |
 
-L'administrateur peut consulter l'ensemble des appareils. Un utilisateur classique re‡oit uniquement les appareils pour lesquels son identifiant figure dans la liste des utilisateurs autoris‚s.
+L'administrateur peut consulter l'ensemble des appareils. Un utilisateur classique reÃ§oit uniquement les appareils pour lesquels son identifiant figure dans la liste des utilisateurs autorisÃ©s.
 
-### 5.2 Cr‚ation d'un lampadaire
+### 5.2 CrÃ©ation d'un lampadaire
 
-| l‚ment | Description |
+| Ã‰lÃ©ment | Description |
 |---|---|
-| M‚thode | POST |
+| MÃ©thode | POST |
 | Endpoint | `/api/devices` |
 | Autorisation | ADMIN |
 | Fonction | Enregistrer un nouvel appareil |
 
-**Corps de la requˆte :**
+**Corps de la requÃªte :**
 
 ```json
 {
@@ -185,55 +202,55 @@ L'administrateur peut consulter l'ensemble des appareils. Un utilisateur classiq
 }
 ```
 
-Les champs `deviceId`, `name` et `source` sont obligatoires. La source doit ˆtre ‚gale … `real` ou `simulated`. La puissance ‚lectrique est facultative, mais lorsqu'elle est renseign‚e, elle doit ˆtre un nombre strictement positif.
+Les champs `deviceId`, `name` et `source` sont obligatoires. La source doit Ãªtre Ã©gale Ã  `real` ou `simulated`. La puissance Ã©lectrique est facultative, mais lorsqu'elle est renseignÃ©e, elle doit Ãªtre un nombre strictement positif.
 
-L'identifiant de chaque appareil doit ˆtre unique.
+L'identifiant de chaque appareil doit Ãªtre unique.
 
 ### 5.3 Consultation d'un lampadaire
 
-| l‚ment | Description |
+| Ã‰lÃ©ment | Description |
 |---|---|
-| M‚thode | GET |
+| MÃ©thode | GET |
 | Endpoint | `/api/devices/:deviceId` |
 | Authentification | JWT requis |
 | Fonction | Consulter les informations d'un appareil |
 
-L'accŠs est contr“l‚ en fonction du r“le et des autorisations associ‚es … l'appareil.
+L'accÃ¨s est contrÃ´lÃ© en fonction du rÃ´le et des autorisations associÃ©es Ã  l'appareil.
 
 ### 5.4 Modification d'un lampadaire
 
-| l‚ment | Description |
+| Ã‰lÃ©ment | Description |
 |---|---|
-| M‚thode | PUT |
+| MÃ©thode | PUT |
 | Endpoint | `/api/devices/:deviceId` |
 | Autorisation | ADMIN |
 | Fonction | Modifier les informations d'un appareil |
 
-Les champs modifiables comprennent notamment le nom, l'emplacement, le mode de fonctionnement et la puissance ‚lectrique.
+Les champs modifiables comprennent notamment le nom, l'emplacement, le mode de fonctionnement et la puissance Ã©lectrique.
 
-**Exemple de requˆte :**
+**Exemple de requÃªte :**
 
 ```json
 {
   "name": "Lampadaire Zone 2 - Principal",
-  "location": "Entr‚e Zone 2",
+  "location": "EntrÃ©e Zone 2",
   "mode": "automatic",
   "powerWatts": 60
 }
 ```
 
-Le mode de fonctionnement peut ˆtre `automatic` ou `manual`.
+Le mode de fonctionnement peut Ãªtre `automatic` ou `manual`.
 
 ### 5.5 Configuration de l'automatisation
 
-| l‚ment | Description |
+| Ã‰lÃ©ment | Description |
 |---|---|
-| M‚thode | PUT |
+| MÃ©thode | PUT |
 | Endpoint | `/api/devices/:deviceId/automation` |
 | Autorisation | ADMIN |
-| Fonction | Configurer les horaires et les paramŠtres automatiques |
+| Fonction | Configurer les horaires et les paramÃ¨tres automatiques |
 
-**Exemple de requˆte :**
+**Exemple de requÃªte :**
 
 ```json
 {
@@ -250,20 +267,20 @@ Le mode de fonctionnement peut ˆtre `automatic` ou `manual`.
 }
 ```
 
-La programmation permet de d‚finir les horaires pendant lesquels l'automatisation est autoris‚e. Le seuil de luminosit‚ et l'hyst‚r‚sis servent … d‚terminer le comportement automatique de l'‚clairage.
+La programmation permet de dÃ©finir les horaires pendant lesquels l'automatisation est autorisÃ©e. Le seuil de luminositÃ© et l'hystÃ©rÃ©sis servent Ã  dÃ©terminer le comportement automatique de l'Ã©clairage.
 
-Au moins l'un des deux objets `schedule` ou `automation` doit ˆtre fourni. Les heures utilisent le format `HH:mm` et le fuseau horaire doit ˆtre reconnu par l'environnement JavaScript.
+Au moins l'un des deux objets `schedule` ou `automation` doit Ãªtre fourni. Les heures utilisent le format `HH:mm` et le fuseau horaire doit Ãªtre reconnu par l'environnement JavaScript.
 
 ### 5.6 Attribution des appareils aux utilisateurs
 
-| l‚ment | Description |
+| Ã‰lÃ©ment | Description |
 |---|---|
-| M‚thode | PATCH |
+| MÃ©thode | PATCH |
 | Endpoint | `/api/devices/:deviceId/authorize` |
 | Autorisation | ADMIN |
-| Fonction | G‚rer les utilisateurs autoris‚s … acc‚der … un appareil |
+| Fonction | GÃ©rer les utilisateurs autorisÃ©s Ã  accÃ©der Ã  un appareil |
 
-**Corps de la requˆte :**
+**Corps de la requÃªte :**
 
 ```json
 {
@@ -274,18 +291,18 @@ Au moins l'un des deux objets `schedule` ou `automation` doit ˆtre fourni. Les h
 }
 ```
 
-Le serveur v‚rifie que les identifiants correspondent … des comptes `USER` existants et actifs. La liste transmise remplace la liste pr‚c‚dente des utilisateurs autoris‚s.
+Le serveur vÃ©rifie que les identifiants correspondent Ã  des comptes `USER` existants et actifs. La liste transmise remplace la liste prÃ©cÃ©dente des utilisateurs autorisÃ©s.
 
 ### 5.7 Commande manuelle de la LED
 
-| l‚ment | Description |
+| Ã‰lÃ©ment | Description |
 |---|---|
-| M‚thode | POST |
+| MÃ©thode | POST |
 | Endpoint | `/api/devices/:deviceId/command` |
-| Autorisation | ADMIN ou USER autoris‚ |
+| Autorisation | ADMIN ou USER autorisÃ© |
 | Fonction | Commander l'allumage ou l'extinction d'un lampadaire |
 
-**Corps de la requˆte :**
+**Corps de la requÃªte :**
 
 ```json
 {
@@ -295,43 +312,43 @@ Le serveur v‚rifie que les identifiants correspondent … des comptes `USER` exist
 
 La valeur `true` demande l'allumage de la LED et `false` demande son extinction.
 
-Cette op‚ration est uniquement autoris‚e lorsque l'appareil fonctionne en mode manuel et que le broker MQTT est connect‚. La commande est publi‚e sur le canal MQTT associ‚ … l'appareil.
+Cette opÃ©ration est uniquement autorisÃ©e lorsque l'appareil fonctionne en mode manuel et que le broker MQTT est connectÃ©. La commande est publiÃ©e sur le canal MQTT associÃ© Ã  l'appareil.
 
-Une publication accept‚e par le broker ne constitue pas, … elle seule, une confirmation de l'ex‚cution physique par l'ESP32.
+Une publication acceptÃ©e par le broker ne constitue pas, Ã  elle seule, une confirmation de l'exÃ©cution physique par l'ESP32.
 
 ### 5.8 Suppression d'un lampadaire
 
-| l‚ment | Description |
+| Ã‰lÃ©ment | Description |
 |---|---|
-| M‚thode | DELETE |
+| MÃ©thode | DELETE |
 | Endpoint | `/api/devices/:deviceId` |
 | Autorisation | ADMIN |
 | Fonction | Supprimer un appareil |
 
-La suppression entraŒne ‚galement la r‚solution des alertes associ‚es … l'appareil.
+La suppression entraÃ®ne Ã©galement la rÃ©solution des alertes associÃ©es Ã  l'appareil.
 
-## 6. API de t‚l‚m‚trie et de statistiques
+## 6. API de tÃ©lÃ©mÃ©trie et de statistiques
 
-Les routes de t‚l‚m‚trie permettent de consulter les mesures enregistr‚es dans MongoDB.
+Les routes de tÃ©lÃ©mÃ©trie permettent de consulter les mesures enregistrÃ©es dans MongoDB.
 
 ### 6.1 Historique des mesures
 
-| l‚ment | Description |
+| Ã‰lÃ©ment | Description |
 |---|---|
-| M‚thode | GET |
+| MÃ©thode | GET |
 | Endpoint | `/api/telemetry` |
 | Authentification | JWT requis |
 | Fonction | Consulter l'historique des mesures |
 
-Les principaux paramŠtres de filtrage sont :
+Les principaux paramÃ¨tres de filtrage sont :
 
-| ParamŠtre | Description |
+| ParamÃ¨tre | Description |
 |---|---|
 | `deviceId` | Identifiant du lampadaire |
-| `from` | Date de d‚but |
+| `from` | Date de dÃ©but |
 | `to` | Date de fin |
-| `page` | Num‚ro de page |
-| `limit` | Nombre de r‚sultats par page |
+| `page` | NumÃ©ro de page |
+| `limit` | Nombre de rÃ©sultats par page |
 
 **Exemple :**
 
@@ -339,77 +356,77 @@ Les principaux paramŠtres de filtrage sont :
 GET /api/telemetry?deviceId=lamp-01&page=1&limit=20
 ```
 
-Les paramŠtres de date permettent de limiter la recherche … une p‚riode donn‚e. Les valeurs doivent ˆtre des dates interpr‚tables par JavaScript.
+Les paramÃ¨tres de date permettent de limiter la recherche Ã  une pÃ©riode donnÃ©e. Les valeurs doivent Ãªtre des dates interprÃ©tables par JavaScript.
 
-### 6.2 Statistiques de t‚l‚m‚trie
+### 6.2 Statistiques de tÃ©lÃ©mÃ©trie
 
-| l‚ment | Description |
+| Ã‰lÃ©ment | Description |
 |---|---|
-| M‚thode | GET |
+| MÃ©thode | GET |
 | Endpoint | `/api/telemetry/stats` |
 | Authentification | JWT requis |
-| Fonction | Obtenir des statistiques calcul‚es … partir des mesures |
+| Fonction | Obtenir des statistiques calculÃ©es Ã  partir des mesures |
 
-Cette route reprend les filtres de l'historique, notamment l'identifiant de l'appareil et la p‚riode s‚lectionn‚e. Les r‚sultats sont calcul‚s … partir des donn‚es enregistr‚es dans MongoDB.
+Cette route reprend les filtres de l'historique, notamment l'identifiant de l'appareil et la pÃ©riode sÃ©lectionnÃ©e. Les rÃ©sultats sont calculÃ©s Ã  partir des donnÃ©es enregistrÃ©es dans MongoDB.
 
-## 7. API d'estimation ‚nerg‚tique
+## 7. API d'estimation Ã©nergÃ©tique
 
-### 7.1 Statistiques ‚nerg‚tiques
+### 7.1 Statistiques Ã©nergÃ©tiques
 
-| l‚ment | Description |
+| Ã‰lÃ©ment | Description |
 |---|---|
-| M‚thode | GET |
+| MÃ©thode | GET |
 | Endpoint | `/api/energy/stats` |
 | Authentification | JWT requis |
-| Fonction | Estimer la consommation et les ‚conomies d'‚nergie |
+| Fonction | Estimer la consommation et les Ã©conomies d'Ã©nergie |
 
-Les paramŠtres de filtrage sont similaires … ceux de la t‚l‚m‚trie :
+Les paramÃ¨tres de filtrage sont similaires Ã  ceux de la tÃ©lÃ©mÃ©trie :
 
-- `deviceId` : s‚lectionner un lampadaire ;
-- `from` : d‚finir le d‚but de la p‚riode ;
-- `to` : d‚finir la fin de la p‚riode.
+- `deviceId` : sÃ©lectionner un lampadaire ;
+- `from` : dÃ©finir le dÃ©but de la pÃ©riode ;
+- `to` : dÃ©finir la fin de la pÃ©riode.
 
-Le calcul utilise la puissance nominale du lampadaire et les dur‚es pendant lesquelles sa LED est allum‚e ou ‚teinte.
+Le calcul utilise la puissance nominale du lampadaire et les durÃ©es pendant lesquelles sa LED est allumÃ©e ou Ã©teinte.
 
-L'estimation compare le fonctionnement observ‚ … un sc‚nario de r‚f‚rence dans lequel l'‚clairage serait rest‚ allum‚ pendant toute la dur‚e couverte par les mesures valides.
+L'estimation compare le fonctionnement observÃ© Ã  un scÃ©nario de rÃ©fÃ©rence dans lequel l'Ã©clairage serait restÃ© allumÃ© pendant toute la durÃ©e couverte par les mesures valides.
 
-Les intervalles de t‚l‚m‚trie trop longs sont exclus du calcul afin de limiter les estimations impr‚cises. La puissance doit ˆtre renseign‚e pour obtenir une estimation ‚nerg‚tique exploitable.
+Les intervalles de tÃ©lÃ©mÃ©trie trop longs sont exclus du calcul afin de limiter les estimations imprÃ©cises. La puissance doit Ãªtre renseignÃ©e pour obtenir une estimation Ã©nergÃ©tique exploitable.
 
-Cette fonctionnalit‚ permet d'‚valuer l'int‚rˆt ‚nerg‚tique de l'‚clairage intelligent par rapport … un ‚clairage continu.
+Cette fonctionnalitÃ© permet d'Ã©valuer l'intÃ©rÃªt Ã©nergÃ©tique de l'Ã©clairage intelligent par rapport Ã  un Ã©clairage continu.
 
 ## 8. API de gestion des alertes
 
-Les routes d'alertes sont regroup‚es sous `/api/alerts`. Toutes n‚cessitent une authentification JWT. L'accŠs … un appareil reste soumis aux autorisations de l'utilisateur.
+Les routes d'alertes sont regroupÃ©es sous `/api/alerts`. Toutes nÃ©cessitent une authentification JWT. L'accÃ¨s Ã  un appareil reste soumis aux autorisations de l'utilisateur.
 
 ### 8.1 Consultation des alertes
 
-| l‚ment | Description |
+| Ã‰lÃ©ment | Description |
 |---|---|
-| M‚thode | GET |
+| MÃ©thode | GET |
 | Endpoint | `/api/alerts` |
 | Authentification | JWT requis |
 | Fonction | Consulter les alertes |
 
 Les filtres disponibles sont :
 
-| ParamŠtre | Description |
+| ParamÃ¨tre | Description |
 |---|---|
 | `deviceId` | Filtrer par appareil |
-| `status` | Filtrer par ‚tat : ACTIVE, ACKNOWLEDGED ou RESOLVED |
+| `status` | Filtrer par Ã©tat : ACTIVE, ACKNOWLEDGED ou RESOLVED |
 | `type` | Filtrer par type d'alerte |
-| `page` | Num‚ro de page |
-| `limit` | Nombre de r‚sultats |
+| `page` | NumÃ©ro de page |
+| `limit` | Nombre de rÃ©sultats |
 
 ### 8.2 Simulation d'une panne
 
-| l‚ment | Description |
+| Ã‰lÃ©ment | Description |
 |---|---|
-| M‚thode | POST |
+| MÃ©thode | POST |
 | Endpoint | `/api/alerts/simulate/:deviceId` |
-| Autorisation | ADMIN ou USER autoris‚ |
-| Fonction | G‚n‚rer une alerte de panne simul‚e |
+| Autorisation | ADMIN ou USER autorisÃ© |
+| Fonction | GÃ©nÃ©rer une alerte de panne simulÃ©e |
 
-**Corps de la requˆte :**
+**Corps de la requÃªte :**
 
 ```json
 {
@@ -419,24 +436,24 @@ Les filtres disponibles sont :
 
 Les types de panne reconnus sont :
 
-- `LED_FAILURE` : problŠme li‚ … la LED ;
-- `SENSOR_FAILURE` : problŠme li‚ au capteur ;
-- `POWER_FAILURE` : problŠme li‚ … l'alimentation.
+- `LED_FAILURE` : problÃ¨me liÃ© Ã  la LED ;
+- `SENSOR_FAILURE` : problÃ¨me liÃ© au capteur ;
+- `POWER_FAILURE` : problÃ¨me liÃ© Ã  l'alimentation.
 
-Le systŠme cr‚e une alerte de type `SIMULATED_FAULT` avec une source `simulated`. Il ‚vite de cr‚er une nouvelle alerte lorsqu'une panne identique est d‚j… active ou acquitt‚e pour le mˆme appareil.
+Le systÃ¨me crÃ©e une alerte de type `SIMULATED_FAULT` avec une source `simulated`. Il Ã©vite de crÃ©er une nouvelle alerte lorsqu'une panne identique est dÃ©jÃ  active ou acquittÃ©e pour le mÃªme appareil.
 
-Cette fonctionnalit‚ facilite les tests du m‚canisme de gestion des alertes sans n‚cessiter de provoquer une panne physique.
+Cette fonctionnalitÃ© facilite les tests du mÃ©canisme de gestion des alertes sans nÃ©cessiter de provoquer une panne physique.
 
 ### 8.3 Configuration des alertes
 
-| l‚ment | Description |
+| Ã‰lÃ©ment | Description |
 |---|---|
-| M‚thode | PUT |
+| MÃ©thode | PUT |
 | Endpoint | `/api/alerts/settings/:deviceId` |
 | Autorisation | ADMIN |
-| Fonction | Modifier les paramŠtres de g‚n‚ration des alertes |
+| Fonction | Modifier les paramÃ¨tres de gÃ©nÃ©ration des alertes |
 
-Les paramŠtres configurables concernent la faible luminosit‚ et la d‚tection des anomalies.
+Les paramÃ¨tres configurables concernent la faible luminositÃ© et la dÃ©tection des anomalies.
 
 **Exemple de structure :**
 
@@ -452,97 +469,97 @@ Les paramŠtres configurables concernent la faible luminosit‚ et la d‚tection des
 }
 ```
 
-Au moins un des deux paramŠtres doit ˆtre fourni. La configuration est enregistr‚e au niveau de l'appareil.
+Au moins un des deux paramÃ¨tres doit Ãªtre fourni. La configuration est enregistrÃ©e au niveau de l'appareil.
 
 ### 8.4 Acquittement d'une alerte
 
-| l‚ment | Description |
+| Ã‰lÃ©ment | Description |
 |---|---|
-| M‚thode | PATCH |
+| MÃ©thode | PATCH |
 | Endpoint | `/api/alerts/:alertId/acknowledge` |
 | Authentification | JWT requis |
 | Fonction | Marquer une alerte comme prise en charge |
 
-Cette op‚ration permet de signaler qu'une alerte a ‚t‚ consult‚e et prise en compte par un utilisateur autoris‚.
+Cette opÃ©ration permet de signaler qu'une alerte a Ã©tÃ© consultÃ©e et prise en compte par un utilisateur autorisÃ©.
 
-### 8.5 R‚solution d'une alerte
+### 8.5 RÃ©solution d'une alerte
 
-| l‚ment | Description |
+| Ã‰lÃ©ment | Description |
 |---|---|
-| M‚thode | PATCH |
+| MÃ©thode | PATCH |
 | Endpoint | `/api/alerts/:alertId/resolve` |
 | Authentification | JWT requis |
-| Fonction | Marquer une alerte comme r‚solue |
+| Fonction | Marquer une alerte comme rÃ©solue |
 
-Cette op‚ration permet de mettre … jour l'‚tat d'une alerte aprŠs le traitement du problŠme correspondant.
+Cette opÃ©ration permet de mettre Ã  jour l'Ã©tat d'une alerte aprÃ¨s le traitement du problÃ¨me correspondant.
 
 ## 9. API du journal d'audit
 
-Le journal d'audit permet de conserver une trace des op‚rations importantes r‚alis‚es dans l'application. Il est particuliŠrement utile pour assurer la tra‡abilit‚ des actions administratives et des ‚v‚nements li‚s … la s‚curit‚.
+Le journal d'audit permet de conserver une trace des opÃ©rations importantes rÃ©alisÃ©es dans l'application. Il est particuliÃ¨rement utile pour assurer la traÃ§abilitÃ© des actions administratives et des Ã©vÃ©nements liÃ©s Ã  la sÃ©curitÃ©.
 
 ### 9.1 Consultation du journal
 
-| l‚ment | Description |
+| Ã‰lÃ©ment | Description |
 |---|---|
-| M‚thode | GET |
+| MÃ©thode | GET |
 | Endpoint | `/api/audit` |
 | Autorisation | ADMIN |
-| Fonction | Consulter l'historique des op‚rations |
+| Fonction | Consulter l'historique des opÃ©rations |
 
-Les paramŠtres de filtrage disponibles sont :
+Les paramÃ¨tres de filtrage disponibles sont :
 
-| ParamŠtre | Description |
+| ParamÃ¨tre | Description |
 |---|---|
-| `action` | Type d'action enregistr‚e |
-| `resourceType` | Type de ressource concern‚e |
+| `action` | Type d'action enregistrÃ©e |
+| `resourceType` | Type de ressource concernÃ©e |
 | `resourceId` | Identifiant de la ressource |
-| `outcome` | R‚sultat : SUCCESS ou FAILURE |
-| `from` | Date de d‚but |
+| `outcome` | RÃ©sultat : SUCCESS ou FAILURE |
+| `from` | Date de dÃ©but |
 | `to` | Date de fin |
-| `page` | Num‚ro de page |
-| `limit` | Nombre de r‚sultats |
+| `page` | NumÃ©ro de page |
+| `limit` | Nombre de rÃ©sultats |
 
-La pagination utilise par d‚faut la premiŠre page et une limite de cinquante ‚l‚ments. La limite maximale accept‚e est de deux cents ‚l‚ments.
+La pagination utilise par dÃ©faut la premiÃ¨re page et une limite de cinquante Ã©lÃ©ments. La limite maximale acceptÃ©e est de deux cents Ã©lÃ©ments.
 
-Le journal conserve notamment l'identit‚ de l'acteur, son r“le, l'action effectu‚e, la ressource concern‚e, le r‚sultat de l'op‚ration et la date de cr‚ation.
+Le journal conserve notamment l'identitÃ© de l'acteur, son rÃ´le, l'action effectuÃ©e, la ressource concernÃ©e, le rÃ©sultat de l'opÃ©ration et la date de crÃ©ation.
 
-## 10. Principaux codes de r‚ponse HTTP
+## 10. Principaux codes de rÃ©ponse HTTP
 
-L'API utilise les codes HTTP pour indiquer le r‚sultat de chaque op‚ration.
+L'API utilise les codes HTTP pour indiquer le rÃ©sultat de chaque opÃ©ration.
 
 | Code | Signification | Situation typique |
 |---|---|---|
-| 200 | OK | Consultation ou modification r‚ussie |
-| 201 | Created | Cr‚ation d'un utilisateur, appareil ou alerte |
-| 400 | Bad Request | Donn‚es invalides ou paramŠtres incorrects |
+| 200 | OK | Consultation ou modification rÃ©ussie |
+| 201 | Created | CrÃ©ation d'un utilisateur, appareil ou alerte |
+| 400 | Bad Request | DonnÃ©es invalides ou paramÃ¨tres incorrects |
 | 401 | Unauthorized | Authentification absente ou token invalide |
 | 403 | Forbidden | Permissions insuffisantes |
 | 404 | Not Found | Ressource inexistante |
-| 409 | Conflict | Conflit de donn‚es ou op‚ration incompatible avec l'‚tat actuel |
+| 409 | Conflict | Conflit de donnÃ©es ou opÃ©ration incompatible avec l'Ã©tat actuel |
 | 500 | Internal Server Error | Erreur interne du serveur |
 | 503 | Service Unavailable | Service MQTT indisponible pour une commande |
 
-Les r‚ponses d'erreur sont g‚n‚ralement structur‚es au format JSON et contiennent un champ `error` d‚crivant le problŠme rencontr‚.
+Les rÃ©ponses d'erreur sont gÃ©nÃ©ralement structurÃ©es au format JSON et contiennent un champ `error` dÃ©crivant le problÃ¨me rencontrÃ©.
 
-## 11. S‚curit‚ des ‚changes
+## 11. SÃ©curitÃ© des Ã©changes
 
-Plusieurs m‚canismes sont mis en place pour prot‚ger l'accŠs aux ressources et limiter les op‚rations non autoris‚es :
+Plusieurs mÃ©canismes sont mis en place pour protÃ©ger l'accÃ¨s aux ressources et limiter les opÃ©rations non autorisÃ©es :
 
 - Authentification des utilisateurs avec JWT.
 - Hachage des mots de passe avec bcrypt avant leur stockage.
-- V‚rification de l'‚tat actif du compte … chaque requˆte prot‚g‚e.
-- S‚paration des permissions entre les r“les ADMIN et USER.
-- V‚rification des autorisations individuelles sur les lampadaires.
-- Validation des paramŠtres et des donn‚es re‡ues dans les requˆtes.
-- Exclusion des mots de passe des r‚ponses de consultation.
-- Journalisation des op‚rations importantes et des tentatives de connexion ‚chou‚es.
+- VÃ©rification de l'Ã©tat actif du compte Ã  chaque requÃªte protÃ©gÃ©e.
+- SÃ©paration des permissions entre les rÃ´les ADMIN et USER.
+- VÃ©rification des autorisations individuelles sur les lampadaires.
+- Validation des paramÃ¨tres et des donnÃ©es reÃ§ues dans les requÃªtes.
+- Exclusion des mots de passe des rÃ©ponses de consultation.
+- Journalisation des opÃ©rations importantes et des tentatives de connexion Ã©chouÃ©es.
 
-Les ‚changes avec l'API utilisent JSON et les paramŠtres sensibles, notamment la cl‚ JWT, sont conserv‚s dans les variables d'environnement plut“t que directement dans le code source.
+Les Ã©changes avec l'API utilisent JSON et les paramÃ¨tres sensibles, notamment la clÃ© JWT, sont conservÃ©s dans les variables d'environnement plutÃ´t que directement dans le code source.
 
 ## 12. Conclusion
 
-Les API REST constituent la couche d'‚change entre l'interface utilisateur et les services du systŠme Smart Street Lighting. Elles centralisent les op‚rations de gestion des appareils, de consultation des donn‚es, de commande de l'‚clairage, de traitement des alertes et de suivi ‚nerg‚tique.
+Les API REST constituent la couche d'Ã©change entre l'interface utilisateur et les services du systÃ¨me Smart Street Lighting. Elles centralisent les opÃ©rations de gestion des appareils, de consultation des donnÃ©es, de commande de l'Ã©clairage, de traitement des alertes et de suivi Ã©nergÃ©tique.
 
-L'organisation des routes, associ‚e … l'authentification JWT et … la gestion des r“les, permet de s‚parer les responsabilit‚s administratives des op‚rations accessibles aux utilisateurs ordinaires. Cette architecture facilite ‚galement l'int‚gration ult‚rieure de l'interface React et de la communication avec les dispositifs ESP32.
+L'organisation des routes, associÃ©e Ã  l'authentification JWT et Ã  la gestion des rÃ´les, permet de sÃ©parer les responsabilitÃ©s administratives des opÃ©rations accessibles aux utilisateurs ordinaires. Cette architecture facilite Ã©galement l'intÃ©gration ultÃ©rieure de l'interface React et de la communication avec les dispositifs ESP32.
 
-**tat de l'impl‚mentation :** les routes backend et leurs principaux m‚canismes d'accŠs ont ‚t‚ d‚velopp‚s et test‚s. L'int‚gration physique avec les ESP32 et la validation de bout en bout des commandes sur le mat‚riel restent … effectuer.
+**Ã‰tat de l'implÃ©mentation :** les routes backend et leurs principaux mÃ©canismes d'accÃ¨s ont Ã©tÃ© dÃ©veloppÃ©s et testÃ©s. L'intÃ©gration physique avec les ESP32 et la validation de bout en bout des commandes sur le matÃ©riel restent Ã  effectuer.

@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: 693196c3-f712-4615-83e5-366fb5ab340f
+
+cloudResources:
+  collections:
+    ../postman/collections/Smart Street Lighting - Sujet 15 - Team A: 6f5f1081-f336-42a5-bb05-3676835e554a
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

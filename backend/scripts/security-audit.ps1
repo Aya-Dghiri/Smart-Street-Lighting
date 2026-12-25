@@ -46,7 +46,6 @@ Inspect "backend\models\Telemetry.js" "max:\s*100" "Telemetry upper bound"
 
 $results += "`n4. SECRET PROTECTION"
 
-Inspect "backend\.gitignore" "\.env" "Backend environment ignore rules"
 Inspect ".gitignore" "\.env" "Root environment ignore rules"
 Inspect "backend\.env.example" "JWT_SECRET" "Example JWT configuration"
 

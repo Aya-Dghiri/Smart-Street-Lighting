@@ -1,5 +1,5 @@
 $kind: http-request
-url: "{{baseUrl}}/api/alerts/6b2d22d8a60f77b6560d9f46/acknowledge"
+url: "{{baseUrl}}/api/alerts/{{alertId}}/acknowledge"
 method: PATCH
 headers:
   Content-Type: application/json

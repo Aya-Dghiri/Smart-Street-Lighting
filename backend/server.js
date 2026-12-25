@@ -32,6 +32,14 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: "100kb" }));
 
+// Express 5 laisse req.body indéfini quand la requête n'a pas de corps JSON.
+app.use((req, res, next) => {
+  if (req.body === undefined) {
+    req.body = {};
+  }
+  next();
+});
+
 const PORT = process.env.PORT || 3000;
 const OFFLINE_TIMEOUT = 30 * 1000;
 const MQTT_PREFIX = process.env.MQTT_TOPIC_PREFIX;
@@ -279,7 +287,9 @@ async function buildTelemetryFilter(req) {
   }
 
   if (req.query.deviceId !== undefined) {
-    const deviceId = req.query.deviceId.trim();
+    const deviceId = typeof req.query.deviceId === "string"
+      ? req.query.deviceId.trim()
+      : "";
 
     if (!deviceId) {
       return { error: "deviceId cannot be empty" };
@@ -1394,12 +1404,6 @@ async function processTelemetryMessage(topic, payload, receivedAt) {
 
     const timeDifference = receivedTimestamp.getTime() - receivedAt.getTime();
 
-    console.log("[TIME DEBUG]", {
-      telemetryTimestamp: receivedTimestamp.toISOString(),
-      backendReceivedAt: receivedAt.toISOString(),
-      differenceMs: timeDifference
-    });
-
     if (timeDifference > 1000) {
       throw new Error("Future telemetry timestamp rejected");
     }
@@ -1547,6 +1551,19 @@ setInterval(async () => {
 // Erreurs MQTT.
 mqttClient.on("error", (error) => {
   console.error("MQTT error:", error.message);
+});
+
+// Erreurs de requête (JSON invalide, corps trop volumineux) sans détails internes.
+app.use((error, req, res, next) => {
+  if (res.headersSent) {
+    return next(error);
+  }
+
+  const status = error.status || 500;
+
+  res.status(status).json({
+    error: status < 500 ? "Invalid request body" : "Internal server error"
+  });
 });
 
 // Démarrage du serveur.

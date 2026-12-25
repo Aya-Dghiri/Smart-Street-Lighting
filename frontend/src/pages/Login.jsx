@@ -22,7 +22,7 @@ export default function Login() {
       setError(
         err.response?.data?.error ||
         err.response?.data?.message ||
-        "Connexion impossible. VÃ©rifiez vos identifiants et le serveur."
+        "Connexion impossible. Vérifiez vos identifiants et le serveur."
       );
     } finally {
       setSubmitting(false);

@@ -1,4 +1,4 @@
-﻿
+
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const User = require("../models/User");
@@ -74,6 +74,14 @@ router.post("/", async (req, res) => {
       }
     });
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({ error: "Email already exists" });
+    }
+
+    if (error.name === "ValidationError") {
+      return res.status(400).json({ error: "Invalid user data" });
+    }
+
     console.error("Create user error:", error.message);
 
     res.status(500).json({
@@ -223,6 +231,10 @@ router.patch("/:userId/status", async (req, res) => {
       }
     });
   } catch (error) {
+    if (error.name === "CastError") {
+      return res.status(400).json({ error: "Invalid user ID" });
+    }
+
     console.error("Update user status error:", error.message);
 
     res.status(500).json({

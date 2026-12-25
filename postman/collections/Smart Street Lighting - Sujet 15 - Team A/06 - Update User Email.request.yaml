@@ -1,5 +1,5 @@
 $kind: http-request
-url: "{{baseUrl}}/api/users/6b2d5501e7efeb864a198a49/email"
+url: "{{baseUrl}}/api/users/{{normalUserId}}/email"
 method: PATCH
 headers:
   Content-Type: application/json

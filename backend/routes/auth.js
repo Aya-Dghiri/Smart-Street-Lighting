@@ -114,7 +114,7 @@ router.post("/login", async (req, res) => {
   }
 });
 
-// Informations sur l'utilisateur connect‚
+// Informations sur l'utilisateur connectÃ©
 router.get("/me", authenticateToken, (req, res) => {
   res.json({
     user: req.user

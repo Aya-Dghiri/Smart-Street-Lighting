@@ -1,38 +1,38 @@
 
 # 01 - Architecture technique du Backend
 
-## 1. Pr‚sentation
+## 1. PrÃ©sentation
 
-Le projet **Smart Street Lighting System** vise … d‚velopper un systŠme intelligent de gestion de l'‚clairage public. Il permet de superviser les lampadaires, de consulter les donn‚es de t‚l‚m‚trie, de contr“ler les LED … distance et d'automatiser leur fonctionnement selon la luminosit‚ et une programmation horaire.
+Le projet **Smart Street Lighting System** vise Ã  dÃ©velopper un systÃ¨me intelligent de gestion de l'Ã©clairage public. Il permet de superviser les lampadaires, de consulter les donnÃ©es de tÃ©lÃ©mÃ©trie, de contrÃ´ler les LED Ã  distance et d'automatiser leur fonctionnement selon la luminositÃ© et une programmation horaire.
 
-Cette partie pr‚sente l'architecture logicielle du backend, d‚velopp‚ avec Node.js et Express.
+Cette partie prÃ©sente l'architecture logicielle du backend, dÃ©veloppÃ© avec Node.js et Express.
 
-## 2. Technologies utilis‚es
+## 2. Technologies utilisÃ©es
 
-| Technologie | R“le |
+| Technologie | RÃ´le |
 |---|---|
-| Node.js | Environnement d'ex‚cution JavaScript |
-| Express.js | D‚veloppement des API REST |
-| MongoDB | Stockage des donn‚es |
-| Mongoose | Mod‚lisation et accŠs … MongoDB |
+| Node.js | Environnement d'exÃ©cution JavaScript |
+| Express.js | DÃ©veloppement des API REST |
+| MongoDB | Stockage des donnÃ©es |
+| Mongoose | ModÃ©lisation et accÃ¨s Ã  MongoDB |
 | MQTT | Communication avec les appareils IoT |
 | JSON Web Token (JWT) | Authentification |
 | bcryptjs | Hachage des mots de passe |
 | dotenv | Gestion des variables d'environnement |
 
-## 3. Architecture g‚n‚rale
+## 3. Architecture gÃ©nÃ©rale
 
-Le backend constitue l'interm‚diaire entre l'interface utilisateur, le broker MQTT et la base de donn‚es.
+Le backend constitue l'intermÃ©diaire entre l'interface utilisateur, le broker MQTT et la base de donnÃ©es.
 
-Les principaux ‚changes sont les suivants :
+Les principaux Ã©changes sont les suivants :
 
-- React communique avec le backend … travers des requˆtes HTTP.
-- Le backend v‚rifie l'identit‚ de l'utilisateur et ses autorisations.
-- Le backend ‚change des messages avec les appareils via MQTT.
-- Les donn‚es re‡ues sont trait‚es et enregistr‚es dans MongoDB.
-- Le backend expose les informations n‚cessaires … l'interface.
+- React communique avec le backend Ã  travers des requÃªtes HTTP.
+- Le backend vÃ©rifie l'identitÃ© de l'utilisateur et ses autorisations.
+- Le backend Ã©change des messages avec les appareils via MQTT.
+- Les donnÃ©es reÃ§ues sont traitÃ©es et enregistrÃ©es dans MongoDB.
+- Le backend expose les informations nÃ©cessaires Ã  l'interface.
 
-### Sch‚ma logique
+### SchÃ©ma logique
 
 ```text
        Interface React
@@ -52,113 +52,115 @@ Les principaux ‚changes sont les suivants :
    et LED
 ```
 
-**tat de validation :** le backend, la connexion MongoDB et la communication avec le broker MQTT ont ‚t‚ impl‚ment‚s et test‚s. La validation complŠte avec le mat‚riel ESP32 reste … effectuer.
+**Ã‰tat de validation :** le backend, la connexion MongoDB et la communication avec le broker MQTT ont Ã©tÃ© implÃ©mentÃ©s et testÃ©s. La validation complÃ¨te avec le matÃ©riel ESP32 reste Ã  effectuer.
 
 ## 4. Organisation du backend
 
-Le code est organis‚ selon les responsabilit‚s suivantes :
+Le code est organisÃ© selon les responsabilitÃ©s suivantes :
 
 - `server.js` : initialisation du serveur Express, connexion aux services, routes principales et logique de gestion.
-- `models/` : modŠles MongoDB.
+- `models/` : modÃ¨les MongoDB.
 - `routes/` : routes de l'API REST.
-- `middleware/` : middleware d'authentification et de contr“le d'accŠs.
-- `services/` : services m‚tier, notamment les alertes et l'audit.
+- `middleware/` : middleware d'authentification et de contrÃ´le d'accÃ¨s.
+- `services/` : services mÃ©tier, notamment les alertes et l'audit.
 - `scripts/` : scripts d'initialisation et de tests.
 
-## 5. ModŠles de donn‚es
+## 5. ModÃ¨les de donnÃ©es
 
-Le backend utilise principalement les modŠles suivants :
+Le backend utilise principalement les modÃ¨les suivants :
 
-| ModŠle | Description |
+| ModÃ¨le | Description |
 |---|---|
-| User | Comptes utilisateurs, r“les et ‚tat du compte |
-| Device | Informations, configuration et ‚tat des lampadaires |
-| Telemetry | Mesures de luminosit‚, ‚tat LED, date et source |
-| Alert | Alertes g‚n‚r‚es par le systŠme |
+| User | Comptes utilisateurs, rÃ´les et Ã©tat du compte |
+| Device | Informations, configuration et Ã©tat des lampadaires |
+| Telemetry | Mesures de luminositÃ©, Ã©tat LED, date et source |
+| Alert | Alertes gÃ©nÃ©rÃ©es par le systÃ¨me |
 | AuditLog | Historique des actions importantes |
 
-Les donn‚es sont stock‚es dans MongoDB … travers Mongoose.
+Les donnÃ©es sont stockÃ©es dans MongoDB Ã  travers Mongoose.
 
-## 6. Fonctionnalit‚s principales
+## 6. FonctionnalitÃ©s principales
 
 ### 6.1 Gestion des utilisateurs
 
-Le systŠme distingue deux r“les :
+Le systÃ¨me distingue deux rÃ´les :
 
 - ADMIN : gestion des utilisateurs, appareils, configurations et supervision globale.
-- USER : accŠs limit‚ aux appareils qui lui sont autoris‚s.
+- USER : accÃ¨s limitÃ© aux appareils qui lui sont autorisÃ©s.
 
 ### 6.2 Gestion des appareils
 
-Le backend permet de cr‚er, consulter, modifier, supprimer et autoriser des appareils.
+Le backend permet de crÃ©er, consulter, modifier, supprimer et autoriser des appareils.
 
-Chaque appareil possŠde notamment un identifiant, un nom, une localisation, un mode de fonctionnement, un ‚tat de connexion et des paramŠtres d'automatisation.
+Chaque appareil possÃ¨de notamment un identifiant, un nom, une localisation, un mode de fonctionnement, un Ã©tat de connexion et des paramÃ¨tres d'automatisation.
 
-### 6.3 R‚ception des donn‚es
+### 6.3 RÃ©ception des donnÃ©es
 
-Les messages de t‚l‚m‚trie re‡us par MQTT sont trait‚s par le backend puis enregistr‚s dans MongoDB.
+Les messages de tÃ©lÃ©mÃ©trie reÃ§us par MQTT sont traitÃ©s par le backend puis enregistrÃ©s dans MongoDB.
 
 Les informations comprennent notamment :
 
 - L'identifiant de l'appareil.
-- La luminosit‚ mesur‚e.
-- L'‚tat de la LED.
+- La luminositÃ© mesurÃ©e.
+- L'Ã©tat de la LED.
 - La date de mesure.
-- La source des donn‚es (r‚elle ou simul‚e).
+- La source des donnÃ©es (rÃ©elle ou simulÃ©e).
 
 ### 6.4 Automatisation
 
-Le backend intŠgre une logique de commande automatique bas‚e sur :
+Le backend intÃ¨gre une logique de commande automatique basÃ©e sur :
 
-- Un seuil de luminosit‚ configurable.
-- Une hyst‚r‚sis pour limiter les changements r‚p‚titifs d'‚tat.
+- Un seuil de luminositÃ© configurable.
+- Une hystÃ©rÃ©sis pour limiter les changements rÃ©pÃ©titifs d'Ã©tat.
 - Une programmation horaire.
-- La fraŒcheur des donn‚es re‡ues.
+- La fraÃ®cheur des donnÃ©es reÃ§ues.
 
-Le mode manuel permet ‚galement de demander une commande de LED … distance.
+Le mode manuel permet Ã©galement de demander une commande de LED Ã  distance.
 
 ### 6.5 Supervision et alertes
 
-Le systŠme gŠre notamment :
+Le systÃ¨me gÃ¨re notamment :
 
 - Les appareils hors ligne.
-- Les faibles niveaux de luminosit‚.
-- Les variations anormales de luminosit‚.
-- Les d‚fauts simul‚s des appareils.
+- Les faibles niveaux de luminositÃ©.
+- Les variations anormales de luminositÃ©.
+- Les dÃ©fauts simulÃ©s des appareils.
 
-### 6.6 nergie
+### 6.6 Ã‰nergie
 
-Une API estime la consommation ‚lectrique et les ‚conomies potentielles … partir de la puissance configur‚e de chaque lampe et des intervalles de t‚l‚m‚trie disponibles.
+Une API estime la consommation Ã©lectrique et les Ã©conomies potentielles Ã  partir de la puissance configurÃ©e de chaque lampe et des intervalles de tÃ©lÃ©mÃ©trie disponibles.
 
-Les calculs d‚finitifs n‚cessitent de renseigner la puissance r‚elle des lampes et de disposer de mesures suffisamment repr‚sentatives.
+Les calculs dÃ©finitifs nÃ©cessitent de renseigner la puissance rÃ©elle des lampes et de disposer de mesures suffisamment reprÃ©sentatives.
 
-## 7. S‚curit‚
+## 7. SÃ©curitÃ©
 
-Plusieurs m‚canismes sont int‚gr‚s :
+Plusieurs mÃ©canismes sont intÃ©grÃ©s :
 
 - Authentification avec JWT.
 - Hachage des mots de passe avec bcryptjs.
-- Contr“le des r“les ADMIN et USER.
-- V‚rification des autorisations sur les appareils.
+- ContrÃ´le des rÃ´les ADMIN et USER.
+- VÃ©rification des autorisations sur les appareils.
 - Configuration des secrets dans un fichier `.env` local.
-- Exclusion des fichiers sensibles du d‚p“t Git.
+- Exclusion des fichiers sensibles du dÃ©pÃ´t Git.
 
-## 8. tat d'avancement
+## 8. Ã‰tat d'avancement
 
-A la date du 19 d‚cembre 2026 :
+A la date du 19 dÃ©cembre 2026 :
 
-- Backend Node.js / Express impl‚ment‚.
-- Connexion MongoDB v‚rifi‚e.
-- Communication MQTT c“t‚ backend v‚rifi‚e.
-- Authentification et gestion des r“les impl‚ment‚es.
-- Gestion des appareils et de leurs autorisations impl‚ment‚e.
-- T‚l‚m‚trie et statistiques impl‚ment‚es.
-- Automatisation et programmation horaire impl‚ment‚es.
-- Alertes et journal d'audit test‚s.
-- API d'estimation ‚nerg‚tique impl‚ment‚e.
-- Tests automatis‚s du backend : 16 r‚ussis, 0 ‚chec.
+- Backend Node.js / Express implÃ©mentÃ©.
+- Connexion MongoDB vÃ©rifiÃ©e.
+- Communication MQTT cÃ´tÃ© backend vÃ©rifiÃ©e.
+- Authentification et gestion des rÃ´les implÃ©mentÃ©es.
+- Gestion des appareils et de leurs autorisations implÃ©mentÃ©e.
+- TÃ©lÃ©mÃ©trie et statistiques implÃ©mentÃ©es.
+- Automatisation et programmation horaire implÃ©mentÃ©es.
+- Alertes et journal d'audit testÃ©s.
+- API d'estimation Ã©nergÃ©tique implÃ©mentÃ©e.
+- Tests automatisÃ©s du backend : 16 rÃ©ussis, 0 Ã©chec.
 
-**Travaux restant … effectuer :** int‚gration avec le firmware ESP32 r‚el, validation ‚lectronique, tests physiques de bout en bout et int‚gration avec le frontend React.
+**Mise Ã  jour aprÃ¨s intÃ©gration :** selon les vÃ©rifications de l'Ã©quipe, le frontend React est intÃ©grÃ© et compile, et la commande manuelle ainsi que l'automatisation horaire de la LED physique sont validÃ©es avec l'ESP32.
+
+**Travaux restant Ã  valider :** mesures du capteur LDR rÃ©el.
 
 ---
 

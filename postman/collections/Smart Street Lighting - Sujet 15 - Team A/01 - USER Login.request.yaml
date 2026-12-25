@@ -8,7 +8,7 @@ body:
   content: |-
     {
       "email": "user1@gmail.com",
-      "password": "UserTest2026!"
+      "password": "{{userPassword}}"
     }
 auth:
   type: noauth

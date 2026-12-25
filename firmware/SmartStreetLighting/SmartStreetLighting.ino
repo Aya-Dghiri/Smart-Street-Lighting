@@ -5,7 +5,7 @@
   Board: ESP32-WROOM-32
 
   Physical output: LED GPIO23
-  Luminosity: simulated (LDR not required)
+  Luminosity: simulated, or LDR on GPIO34 if USE_REAL_SENSOR
 
   MQTT:
   Prefix: kit-esp32/15/A/teamA
@@ -31,6 +31,7 @@ const char* MQTT_PREFIX = "kit-esp32/15/A/teamA";
 const bool USE_REAL_SENSOR = false;
 
 #define LED_PIN 23
+#define LDR_PIN 34
 #define LED_ON HIGH
 #define LED_OFF LOW
 
@@ -173,7 +174,9 @@ bool getTimestamp(char* output, size_t outputSize) {
 int readLuminosity() {
 
   if (USE_REAL_SENSOR) {
-    return 50;
+    // 0..4095 -> 0..100 %. Higher value = more light
+    // (LDR to 3V3, 10 kOhm resistor to GND).
+    return map(analogRead(LDR_PIN), 0, 4095, 0, 100);
   }
 
   const unsigned long cycleDuration = 300000UL;
@@ -197,7 +200,7 @@ int readLuminosity() {
 }
 
 // =====================================================
-// 8. MQTT COMMAND CALLBACK - DEBUG VERSION
+// 8. MQTT COMMAND CALLBACK
 // =====================================================
 
 void mqttCallback(
@@ -396,8 +399,9 @@ void publishTelemetry() {
 
   bool published = mqttClient.publish(
     telemetryTopic.c_str(),
-    buffer,
-    payloadSize
+    reinterpret_cast<const uint8_t*>(buffer),
+    payloadSize,
+    false
   );
 
   if (published) {
@@ -453,7 +457,11 @@ void setup() {
   Serial.print("Status topic: ");
   Serial.println(statusTopic);
 
-  Serial.println("Luminosity source: simulated");
+  Serial.println(
+    USE_REAL_SENSOR
+      ? "Luminosity source: real"
+      : "Luminosity source: simulated"
+  );
 
   mqttClient.setServer(
     MQTT_SERVER,

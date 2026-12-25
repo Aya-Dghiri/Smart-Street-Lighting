@@ -2,7 +2,7 @@
 
 const Alert = require("../models/Alert");
 
-async function createAlert({ deviceId, type, severity = "WARNING", message, value = null, threshold = null }) {
+async function createAlert({ deviceId, type, severity = "WARNING", message, value = null, threshold = null,   source = "real" }) {
   const existingAlert = await Alert.findOne({
     deviceId,
     type,
@@ -11,14 +11,14 @@ async function createAlert({ deviceId, type, severity = "WARNING", message, valu
 
   if (existingAlert) return existingAlert;
 
-  return Alert.create({ deviceId, type, severity, message, value, threshold });
+  return Alert.create({ deviceId, type, severity, message, value, threshold, source });
 }
 
 async function resolveAlert(deviceId, type) {
   return Alert.findOneAndUpdate(
     { deviceId, type, status: { $in: ["ACTIVE", "ACKNOWLEDGED"] } },
     { $set: { status: "RESOLVED", resolvedAt: new Date() } },
-    { new: true }
+    { returnDocument: "after" }
   );
 }
 
@@ -35,6 +35,7 @@ async function checkLowLuminosity(device, luminosity) {
   if (luminosity < threshold) {
     await createAlert({
       deviceId: device.deviceId,
+      source: device.source,
       type: "LOW_LUMINOSITY",
       severity: "WARNING",
       message: `Low luminosity detected: ${luminosity}%`,
@@ -55,6 +56,7 @@ async function checkAnomaly(device, luminosity, previousTelemetry) {
   if (difference > anomalyThreshold) {
     await createAlert({
       deviceId: device.deviceId,
+      source: device.source,
       type: "ANOMALY",
       severity: "WARNING",
       message: `Abnormal luminosity variation detected: ${difference.toFixed(1)} points`,
@@ -72,6 +74,7 @@ async function processTelemetryAlerts(device, luminosity, previousTelemetry) {
 async function createOfflineAlert(device) {
   return createAlert({
     deviceId: device.deviceId,
+    source: device.source,
     type: "DEVICE_OFFLINE",
     severity: "CRITICAL",
     message: `Streetlight ${device.deviceId} is offline`

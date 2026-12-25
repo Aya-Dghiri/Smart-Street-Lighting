@@ -74,7 +74,7 @@ async function main() {
   }
 
   await mongoose.connect(process.env.MONGODB_URI);
-  console.log("MongoDB connect�.");
+  console.log("MongoDB connecté.");
 
   await Device.create({
     deviceId,
@@ -86,7 +86,7 @@ async function main() {
   });
 
   testDeviceCreated = true;
-  console.log("Appareil temporaire cr��.");
+  console.log("Appareil temporaire créé.");
 
   mqttClient = mqtt.connect(process.env.MQTT_HOST, {
     username: process.env.MQTT_USERNAME || undefined,
@@ -100,7 +100,7 @@ async function main() {
     mqttClient.once("error", reject);
   });
 
-  console.log("Client MQTT connect�.");
+  console.log("Client MQTT connecté.");
 
   // 1. Mesure valide
   const firstTimestamp = Date.now();
@@ -122,7 +122,7 @@ async function main() {
     firstSaved &&
     firstDevice?.status === "online" &&
     firstDevice?.led === true,
-    "Mesure valide enregistr�e et �tat actualis�"
+    "Mesure valide enregistrée et état actualisé"
   );
 
   // 2. Doublon
@@ -131,7 +131,7 @@ async function main() {
 
   check(
     await Telemetry.countDocuments({ deviceId }) === 1,
-    "Doublon ignor�"
+    "Doublon ignoré"
   );
 
   // 3. Date future
@@ -140,7 +140,7 @@ async function main() {
 
   check(
     await Telemetry.countDocuments({ deviceId }) === 1,
-    "Date future rejet�e"
+    "Date future rejetée"
   );
 
   // 4. Mesure ancienne de plus de 30 secondes
@@ -158,10 +158,10 @@ async function main() {
     staleSaved &&
     afterStale?.status === "online" &&
     afterStale?.led === true,
-    "Mesure ancienne conserv�e sans modifier l'�tat"
+    "Mesure ancienne conservée sans modifier l'état"
   );
 
-  // 5. Mesure retard�e, mais encore dans les 30 secondes
+  // 5. Mesure retardée, mais encore dans les 30 secondes
   await publish(makePayload(firstTimestamp - 1000, false));
 
   const delayedSaved = await waitUntil(async () =>
@@ -175,10 +175,10 @@ async function main() {
   check(
     delayedSaved &&
     afterDelayed?.led === true,
-    "Mesure retard�e conserv�e sans �craser l'�tat"
+    "Mesure retardée conservée sans écraser l'état"
   );
 
-  // 6. Deux messages successifs pour le m�me appareil
+  // 6. Deux messages successifs pour le même appareil
   const timestampA = Date.now() - 200;
   const timestampB = Date.now() - 100;
 
@@ -199,12 +199,12 @@ async function main() {
 
   check(
     queueProcessed && finalDevice?.led === true,
-    "Messages successifs trait�s dans l'ordre"
+    "Messages successifs traités dans l'ordre"
   );
 
   console.log("\n========== RESULTAT MQTT ==========");
-  console.log("R�ussis :", passed);
-  console.log("�chou�s :", failed);
+  console.log("Réussis :", passed);
+  console.log("Échoués :", failed);
   console.log("Total :", passed + failed);
 }
 
@@ -223,7 +223,7 @@ main()
         await Telemetry.deleteMany({ deviceId });
         await Alert.deleteMany({ deviceId });
         await Device.deleteOne({ deviceId });
-        console.log("Donn�es temporaires supprim�es.");
+        console.log("Données temporaires supprimées.");
       }
     } catch (cleanupError) {
       console.error("Erreur de nettoyage :", cleanupError.message);
@@ -234,6 +234,6 @@ main()
       await mongoose.disconnect();
     }
 
-    console.log(`R�sultat final : ${passed} r�ussis, ${failed} �chou�s.`);
+    console.log(`Résultat final : ${passed} réussis, ${failed} échoués.`);
     process.exitCode = failed > 0 ? 1 : 0;
   });

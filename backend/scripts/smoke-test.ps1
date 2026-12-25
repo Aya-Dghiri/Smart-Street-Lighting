@@ -1,4 +1,4 @@
-
+Ôªø
 $ErrorActionPreference = "Stop"
 $base = "http://localhost:3000"
 $passed = 0
@@ -89,7 +89,7 @@ try {
     $token = $login.token
 }
 catch {
-    Write-Host "`nConnexion ADMIN impossible. VÇrifie le serveur et tes identifiants." -ForegroundColor Red
+    Write-Host "`nConnexion ADMIN impossible. V√©rifie le serveur et tes identifiants." -ForegroundColor Red
     exit 1
 }
 finally {
@@ -100,25 +100,25 @@ finally {
 }
 
 if ([string]::IsNullOrWhiteSpace($token)) {
-    Write-Host "Aucun token reáu." -ForegroundColor Red
+    Write-Host "Aucun token re√ßu." -ForegroundColor Red
     exit 1
 }
 
-Write-Host "`nConnexion ADMIN rÇussie." -ForegroundColor Green
+Write-Host "`nConnexion ADMIN r√©ussie." -ForegroundColor Green
 
 # Routes en lecture
-Test-Api "Profil connectÇ" "GET" "/api/auth/me" 200
+Test-Api "Profil connect√©" "GET" "/api/auth/me" 200
 Test-Api "Liste utilisateurs ADMIN" "GET" "/api/users" 200
 Test-Api "Liste appareils" "GET" "/api/devices" 200
-Test-Api "DÇtail lamp-01" "GET" "/api/devices/lamp-01" 200
-Test-Api "Historique tÇlÇmÇtrie" "GET" "/api/telemetry" 200
-Test-Api "Statistiques tÇlÇmÇtrie" "GET" "/api/telemetry/stats" 200
-Test-Api "Statistiques Çnergie" "GET" "/api/energy/stats" 200
+Test-Api "D√©tail lamp-01" "GET" "/api/devices/lamp-01" 200
+Test-Api "Historique t√©l√©m√©trie" "GET" "/api/telemetry" 200
+Test-Api "Statistiques t√©l√©m√©trie" "GET" "/api/telemetry/stats" 200
+Test-Api "Statistiques √©nergie" "GET" "/api/energy/stats" 200
 Test-Api "Liste alertes" "GET" "/api/alerts" 200
 Test-Api "Journal audit ADMIN" "GET" "/api/audit" 200
 
 # Validations invalides : aucune modification attendue
-Test-Api "Refus crÇation appareil invalide" "POST" "/api/devices" 400 @{
+Test-Api "Refus cr√©ation appareil invalide" "POST" "/api/devices" 400 @{
     deviceId = "invalid-test"
     name = "Invalid test"
     source = "invalid"
@@ -134,13 +134,13 @@ Test-Api "Refus commande LED invalide" "POST" "/api/devices/lamp-01/command" 400
     led = "invalid"
 }
 
-Test-Api "Refus crÇation utilisateur invalide" "POST" "/api/users" 400 @{
+Test-Api "Refus cr√©ation utilisateur invalide" "POST" "/api/users" 400 @{
     name = "Test"
     email = "invalid-test@smartstreet.local"
     password = "short"
 }
 
 Write-Host "`n========== RESULTAT FINAL ==========" -ForegroundColor Cyan
-Write-Host "Tests rÇussis : $passed" -ForegroundColor Green
-Write-Host "Tests ÇchouÇs : $failed" -ForegroundColor Red
+Write-Host "Tests r√©ussis : $passed" -ForegroundColor Green
+Write-Host "Tests √©chou√©s : $failed" -ForegroundColor Red
 Write-Host "Total : $($passed + $failed)"

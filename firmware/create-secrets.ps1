@@ -1,33 +1,7 @@
 $ErrorActionPreference = "Stop"
 
-$root = Split-Path -Parent $PSScriptRoot
-$envPath = Join-Path $root "backend\.env"
 $firmwareDir = Join-Path $PSScriptRoot "SmartStreetLighting"
 $outputPath = Join-Path $firmwareDir "secrets.h"
-
-if (!(Test-Path $envPath)) {
-    throw "Fichier backend\.env introuvable."
-}
-
-$settings = @{}
-foreach ($line in Get-Content -LiteralPath $envPath) {
-    if ($line -match '^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$') {
-        $key = $Matches[1]
-        $value = $Matches[2].Trim()
-        if ($value.Length -ge 2 -and
-            (($value.StartsWith('"') -and $value.EndsWith('"')) -or
-             ($value.StartsWith("'") -and $value.EndsWith("'")))) {
-            $value = $value.Substring(1, $value.Length - 2)
-        }
-        $settings[$key] = $value
-    }
-}
-
-foreach ($key in @("MQTT_USERNAME", "MQTT_PASSWORD")) {
-    if ([string]::IsNullOrWhiteSpace($settings[$key])) {
-        throw "$key absent ou vide dans backend\.env."
-    }
-}
 
 function ConvertTo-CppString([string]$value) {
     return $value.Replace('\', '\\').Replace('"', '\"')
@@ -49,12 +23,22 @@ if ($broker -notmatch '^[A-Za-z0-9.-]+$') {
     throw "Adresse MQTT invalide."
 }
 
+$mqttUser = Read-Host "MQTT username [esp32_client]"
+if ([string]::IsNullOrWhiteSpace($mqttUser)) {
+    $mqttUser = "esp32_client"
+}
+$secureMqtt = Read-Host "MQTT password" -AsSecureString
+$mqttPassword = [System.Net.NetworkCredential]::new("", $secureMqtt).Password
+if ([string]::IsNullOrWhiteSpace($mqttPassword)) {
+    throw "Mot de passe MQTT obligatoire."
+}
+
 $values = @{
     WIFI_SSID     = $ssid
     WIFI_PASSWORD = $wifiPassword
     MQTT_SERVER   = $broker
-    MQTT_USER     = $settings["MQTT_USERNAME"]
-    MQTT_PASSWORD = $settings["MQTT_PASSWORD"]
+    MQTT_USER     = $mqttUser
+    MQTT_PASSWORD = $mqttPassword
 }
 
 $lines = @("#pragma once")

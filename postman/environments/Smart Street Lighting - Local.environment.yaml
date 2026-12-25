@@ -1,0 +1,30 @@
+name: Smart Street Lighting - Local
+values:
+  - key: baseUrl
+    value: 'http://localhost:3000'
+  - key: token
+    value: ''
+  - key: adminEmail
+    value: ''
+  - key: adminPassword
+    value: ''
+  - key: userId
+    value: ''
+  - key: deviceId
+    value: lamp-01
+  - key: newDeviceId
+    value: postman-test-lamp
+  - key: newUserEmail
+    value: ''
+  - key: newUserPassword
+    value: ''
+  - key: updatedUserEmail
+    value: ''
+  - key: alertId
+    value: ''
+  - key: userToken
+    value: ''
+  - key: normalUserId
+    value: ''
+  - key: userPassword
+    value: ''

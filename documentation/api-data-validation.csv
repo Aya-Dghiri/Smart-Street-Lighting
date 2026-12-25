@@ -4,7 +4,6 @@
 "Device lamp-01","PASS","Required fields and enums valid"
 "Telemetry response structure","PASS","data and pagination present"
 "Telemetry record lamp-01","PASS","Luminosity and LED fields valid"
-"Telemetry record lamp-01","PASS","Luminosity and LED fields valid"
 "Telemetry statistics","PASS","Statistics object returned"
 "Energy response structure","PASS","Summary, devices and methodology present"
 "Energy interval methodology","PASS","30-second maximum interval confirmed"

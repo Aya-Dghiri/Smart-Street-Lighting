@@ -33,7 +33,7 @@ $results.Add("DEVICE-LEVEL AUTHORIZATION TEST")
 $results.Add("================================")
 
 # Load ADMIN credentials locally without displaying them.
-$envPath = ".\backend\.env"
+$envPath = Join-Path $PSScriptRoot "..\.env"
 $adminEmail = $null
 $adminPassword = $null
 

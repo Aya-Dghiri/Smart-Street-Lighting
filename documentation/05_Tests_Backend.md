@@ -198,18 +198,13 @@ Aucune puissance électrique n'a été supposée ou inventée pour produire des 
 
 ## 5.10. Limites des tests réalisés
 
-Les tests effectués valident une partie importante du backend, mais certaines vérifications restent nécessaires avant de considérer le système comme entièrement opérationnel.
+Les essais décrits ci-dessus portent sur le backend. Depuis, l'équipe a validé la commande manuelle de la LED physique, l'automatisation horaire sur l'ESP32 et la compilation du frontend React.
 
-En particulier :
+Restent à vérifier :
 
-- Les essais de communication avec un ESP32 physique restent à réaliser.
-- La réception de mesures provenant du capteur réel doit être vérifiée.
-- L'exécution physique des commandes LED doit être confirmée.
-- Le comportement du système en présence d'interruptions matérielles doit être testé.
-- Les estimations énergétiques doivent être confrontées aux caractéristiques réelles des lampes.
-- L'intégration complète avec l'interface React doit être vérifiée.
-
-Ces limites sont liées à la phase actuelle du projet, dans laquelle le développement logiciel du backend précède encore l'intégration finale du matériel et de l'interface.
+- La réception de mesures provenant du capteur LDR réel.
+- Le comportement du système en présence d'interruptions matérielles.
+- Les estimations énergétiques, à confronter aux caractéristiques réelles des lampes.
 
 ## 5.11. Conclusion
 
@@ -217,4 +212,4 @@ Les tests réalisés ont permis de vérifier le fonctionnement des principales f
 
 Les contrôles complémentaires ont confirmé les restrictions d'accès aux routes administratives ainsi que la présence des 15 catégories d'événements d'audit vérifiées.
 
-Ces résultats constituent une validation encourageante de la partie backend développée. La prochaine étape consistera à compléter les essais avec les ESP32 physiques, à vérifier les échanges réels entre les composants et à réaliser les tests d'intégration avec l'interface utilisateur.
+Ces résultats valident la partie backend. La suite consiste à vérifier le capteur LDR réel et la robustesse du système face aux interruptions matérielles.

@@ -39,7 +39,8 @@ function ProtectedLayout() {
         <Route
           path="/audit-logs"
           element={user.role === "ADMIN" ? <AuditLogs /> : <Navigate to="/" replace />}
-        />        <Route path="/settings" element={<Settings />} />
+        />
+        <Route path="/settings" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>

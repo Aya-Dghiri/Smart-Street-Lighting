@@ -1,4 +1,4 @@
-﻿# Smart Street Lighting — IoT Project
+# Smart Street Lighting — IoT Project
 
 **Subject 15 · Team A · FST Tanger**
 
@@ -74,6 +74,7 @@ Simulated telemetry is identified by `source: "simulated"`. Real sensor telemetr
 |    React Frontend    |
 |  Dashboard / Admin   |
 +----------------------+
+```
 ## Getting Started
 
 ### 1. Clone the repository
@@ -83,15 +84,26 @@ git clone https://github.com/Aya-Dghiri/Smart-Street-Lighting.git
 cd Smart-Street-Lighting
 ```
 
+### Prerequisites
+
+Node.js (22 or later recommended), MongoDB, and Mosquitto listening on port 1884 with password authentication (accounts `backend_client` and `esp32_client`).
+
 ### 2. Backend
 
 ```bash
 cd backend
 npm install
-node server.js
+cp .env.example .env
 ```
 
-Create a local `.env` file based on `.env.example` and configure MongoDB and MQTT.
+Edit `.env` (MongoDB, MQTT password, `JWT_SECRET`, administrator account; the administrator password needs at least 12 characters), then:
+
+```bash
+node scripts/seedAdmin.js
+npm start
+```
+
+The API runs at `http://localhost:3000/api`.
 
 ### 3. Frontend
 
@@ -101,11 +113,11 @@ npm install
 npm run dev
 ```
 
+The application runs at `http://localhost:5173`.
+
 ### 4. ESP32 Firmware
 
-Firmware location: `firmware/SmartStreetLighting/`
-
-Configure Wi-Fi and MQTT credentials locally before uploading the firmware.
+Firmware location: `firmware/SmartStreetLighting/`. See its `README.md` to create `secrets.h` and upload the sketch.
 
 ## API Testing
 

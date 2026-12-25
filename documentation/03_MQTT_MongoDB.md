@@ -1,40 +1,41 @@
 
-# 3. Communication MQTT et stockage des donn‚es dans MongoDB
+# 3. Communication MQTT et stockage des donnÃ©es dans MongoDB
 
-## 3.1. Pr‚sentation g‚n‚rale
+## 3.1. PrÃ©sentation gÃ©nÃ©rale
 
-La communication entre les dispositifs IoT et le serveur repose sur le protocole MQTT (Message Queuing Telemetry Transport). Ce protocole l‚ger, bas‚ sur un modŠle de publication et d'abonnement (*Publish/Subscribe*), est particuliŠrement adapt‚ aux systŠmes embarqu‚s et aux environnements IoT o— les ressources r‚seau peuvent ˆtre limit‚es.
+La communication entre les dispositifs IoT et le serveur repose sur le protocole MQTT (Message Queuing Telemetry Transport). Ce protocole lÃ©ger, basÃ© sur un modÃ¨le de publication et d'abonnement (*Publish/Subscribe*), est particuliÃ¨rement adaptÃ© aux systÃ¨mes embarquÃ©s et aux environnements IoT oÃ¹ les ressources rÃ©seau peuvent Ãªtre limitÃ©es.
 
-Dans notre systŠme d'‚clairage intelligent, MQTT assure l'‚change des informations entre les dispositifs ESP32 et le backend Node.js. Les mesures de luminosit‚ et l'‚tat de la LED sont transmis au serveur, tandis que les commandes de contr“le sont publi‚es … destination des dispositifs concern‚s.
+Dans notre systÃ¨me d'Ã©clairage intelligent, MQTT assure l'Ã©change des informations entre les dispositifs ESP32 et le backend Node.js. Les mesures de luminositÃ© et l'Ã©tat de la LED sont transmis au serveur, tandis que les commandes de contrÃ´le sont publiÃ©es Ã  destination des dispositifs concernÃ©s.
 
-MongoDB est utilis‚ pour conserver les donn‚es collect‚es et les informations n‚cessaires … la gestion du systŠme. Cette organisation permet de consulter l'historique des mesures, de suivre l'‚tat des ‚quipements et de produire des statistiques.
+MongoDB est utilisÃ© pour conserver les donnÃ©es collectÃ©es et les informations nÃ©cessaires Ã  la gestion du systÃ¨me. Cette organisation permet de consulter l'historique des mesures, de suivre l'Ã©tat des Ã©quipements et de produire des statistiques.
 
 ## 3.2. Organisation des topics MQTT
 
-Les ‚changes MQTT sont organis‚s autour d'un pr‚fixe configurable, d‚fini dans le fichier `.env` … travers la variable `MQTT_TOPIC_PREFIX`.
+Les Ã©changes MQTT sont organisÃ©s autour d'un prÃ©fixe configurable, dÃ©fini dans le fichier `.env` Ã  travers la variable `MQTT_TOPIC_PREFIX`.
 
-Deux cat‚gories principales de topics sont utilis‚es :
+Trois topics sont utilisÃ©s :
 
-| Topic | R“le |
+| Topic | RÃ´le |
 |---|---|
-| `PREFIXE/DEVICE_ID/telemetry` | Transmission des mesures et de l'‚tat de la LED vers le backend. |
+| `PREFIXE/DEVICE_ID/telemetry` | Transmission des mesures et de l'Ã©tat de la LED vers le backend. |
 | `PREFIXE/DEVICE_ID/command` | Transmission des commandes du backend vers le dispositif. |
+| `PREFIXE/DEVICE_ID/status` | Ã‰tat de connexion publiÃ© par le dispositif (message retenu et Last Will). |
 
-Le backend s'abonne au topic g‚n‚ral `PREFIXE/+/telemetry`. Le caractŠre g‚n‚rique `+` permet de recevoir les messages de t‚l‚m‚trie de plusieurs dispositifs sans devoir cr‚er un abonnement distinct pour chacun.
+Le backend s'abonne au topic gÃ©nÃ©ral `PREFIXE/+/telemetry`. Le caractÃ¨re gÃ©nÃ©rique `+` permet de recevoir les messages de tÃ©lÃ©mÃ©trie de plusieurs dispositifs sans devoir crÃ©er un abonnement distinct pour chacun.
 
-Lorsqu'un message est re‡u, le serveur v‚rifie que le topic correspond bien … l'identifiant du dispositif indiqu‚ dans le contenu du message. Cette v‚rification permet d'‚viter les incoh‚rences entre le topic et les donn‚es re‡ues.
+Lorsqu'un message est reÃ§u, le serveur vÃ©rifie que le topic correspond bien Ã  l'identifiant du dispositif indiquÃ© dans le contenu du message. Cette vÃ©rification permet d'Ã©viter les incohÃ©rences entre le topic et les donnÃ©es reÃ§ues.
 
-## 3.3. Transmission des donn‚es de t‚l‚m‚trie
+## 3.3. Transmission des donnÃ©es de tÃ©lÃ©mÃ©trie
 
-Chaque message de t‚l‚m‚trie contient les informations n‚cessaires au suivi du dispositif :
+Chaque message de tÃ©lÃ©mÃ©trie contient les informations nÃ©cessaires au suivi du dispositif :
 
 | Champ | Description |
 |---|---|
 | `deviceId` | Identifiant unique du dispositif. |
-| `source` | Origine des donn‚es : `real` ou `simulated`. |
-| `luminosity` | Niveau de luminosit‚ mesur‚, compris entre 0 et 100. |
-| `led` | tat de la LED : `true` (allum‚e) ou `false` (‚teinte). |
-| `timestamp` | Date et heure associ‚es … la mesure. |
+| `source` | Origine des donnÃ©es : `real` ou `simulated`. |
+| `luminosity` | Niveau de luminositÃ© mesurÃ©, compris entre 0 et 100. |
+| `led` | Ã‰tat de la LED : `true` (allumÃ©e) ou `false` (Ã©teinte). |
+| `timestamp` | Date et heure associÃ©es Ã  la mesure. |
 
 Exemple de message JSON :
 
@@ -48,19 +49,19 @@ Exemple de message JSON :
 }
 ```
 
-Le champ `source` permet de distinguer les donn‚es issues d'un dispositif r‚el de celles produites dans un environnement simul‚. Cette distinction facilite les tests et l'interpr‚tation des r‚sultats.
+Le champ `source` permet de distinguer les donnÃ©es issues d'un dispositif rÃ©el de celles produites dans un environnement simulÃ©. Cette distinction facilite les tests et l'interprÃ©tation des rÃ©sultats.
 
-A la r‚ception d'un message, le backend effectue plusieurs contr“les : pr‚sence et validit‚ de l'identifiant, correspondance du topic, origine autoris‚e, type num‚rique de la luminosit‚, respect de son intervalle de valeurs et validit‚ de l'‚tat de la LED. Le serveur v‚rifie ‚galement la validit‚ de l'horodatage lorsqu'il est fourni.
+A la rÃ©ception d'un message, le backend effectue plusieurs contrÃ´les : prÃ©sence et validitÃ© de l'identifiant, correspondance du topic, origine autorisÃ©e, type numÃ©rique de la luminositÃ©, respect de son intervalle de valeurs et validitÃ© de l'Ã©tat de la LED. Le serveur vÃ©rifie Ã©galement la validitÃ© de l'horodatage lorsqu'il est fourni.
 
-Les messages associ‚s … un dispositif inconnu ne sont pas enregistr‚s.
+Les messages associÃ©s Ã  un dispositif inconnu ne sont pas enregistrÃ©s.
 
 ## 3.4. Transmission des commandes vers les dispositifs
 
-Le backend permet de transmettre une commande afin de modifier l'‚tat de la LED … distance. La commande est publi‚e sur le topic :
+Le backend permet de transmettre une commande afin de modifier l'Ã©tat de la LED Ã  distance. La commande est publiÃ©e sur le topic :
 
 `PREFIXE/DEVICE_ID/command`
 
-Le format utilis‚ est le suivant :
+Le format utilisÃ© est le suivant :
 
 ```json
 {
@@ -71,94 +72,94 @@ Le format utilis‚ est le suivant :
 }
 ```
 
-La propri‚t‚ `command` indique l'op‚ration … effectuer, tandis que `led` repr‚sente l'‚tat demand‚.
+La propriÃ©tÃ© `command` indique l'opÃ©ration Ã  effectuer, tandis que `led` reprÃ©sente l'Ã©tat demandÃ©.
 
-Les publications de commandes utilisent le niveau de qualit‚ de service MQTT QoS 1, avec l'option `retain` d‚sactiv‚e. QoS 1 permet au broker de prendre en charge la livraison du message au moins une fois. Le backend v‚rifie ‚galement la disponibilit‚ de la connexion MQTT avant de publier une commande.
+Les publications de commandes utilisent le niveau de qualitÃ© de service MQTT QoS 1, avec l'option `retain` dÃ©sactivÃ©e. QoS 1 permet au broker de prendre en charge la livraison du message au moins une fois. Le backend vÃ©rifie Ã©galement la disponibilitÃ© de la connexion MQTT avant de publier une commande.
 
-Le contr“le manuel est autoris‚ lorsque le dispositif est en mode manuel et que l'utilisateur possŠde les droits n‚cessaires. En mode automatique, le serveur d‚termine l'‚tat souhait‚ de la LED … partir des mesures de luminosit‚ et des paramŠtres configur‚s.
+Le contrÃ´le manuel est autorisÃ© lorsque le dispositif est en mode manuel et que l'utilisateur possÃ¨de les droits nÃ©cessaires. En mode automatique, le serveur dÃ©termine l'Ã©tat souhaitÃ© de la LED Ã  partir des mesures de luminositÃ© et des paramÃ¨tres configurÃ©s.
 
-La publication r‚ussie d'une commande signifie que le broker MQTT a accept‚ le message. Elle ne constitue pas, … elle seule, une preuve que le dispositif physique a ex‚cut‚ la commande. Une confirmation peut ˆtre observ‚e lorsque le backend re‡oit ensuite une t‚l‚m‚trie indiquant l'‚tat attendu de la LED.
+La publication rÃ©ussie d'une commande signifie que le broker MQTT a acceptÃ© le message. Elle ne constitue pas, Ã  elle seule, une preuve que le dispositif physique a exÃ©cutÃ© la commande. Une confirmation peut Ãªtre observÃ©e lorsque le backend reÃ§oit ensuite une tÃ©lÃ©mÃ©trie indiquant l'Ã©tat attendu de la LED.
 
 ## 3.5. Gestion de la connexion MQTT
 
-La connexion au broker MQTT est ‚tablie par le backend … partir des paramŠtres d‚finis dans le fichier `.env`. Les informations de connexion sont ainsi s‚par‚es du code source.
+La connexion au broker MQTT est Ã©tablie par le backend Ã  partir des paramÃ¨tres dÃ©finis dans le fichier `.env`. Les informations de connexion sont ainsi sÃ©parÃ©es du code source.
 
-Le backend utilise notamment les paramŠtres suivants :
+Le backend utilise notamment les paramÃ¨tres suivants :
 
 - `MQTT_HOST` : adresse du broker MQTT.
-- `MQTT_USERNAME` : nom d'utilisateur, si une authentification est configur‚e.
-- `MQTT_PASSWORD` : mot de passe, si une authentification est configur‚e.
-- `MQTT_TOPIC_PREFIX` : pr‚fixe utilis‚ pour organiser les topics.
+- `MQTT_USERNAME` : nom d'utilisateur, si une authentification est configurÃ©e.
+- `MQTT_PASSWORD` : mot de passe, si une authentification est configurÃ©e.
+- `MQTT_TOPIC_PREFIX` : prÃ©fixe utilisÃ© pour organiser les topics.
 
-Un m‚canisme de reconnexion automatique est configur‚ avec un d‚lai de 3 secondes (`reconnectPeriod: 3000`). Lorsque la connexion est r‚tablie, le serveur s'abonne de nouveau au topic g‚n‚ral de t‚l‚m‚trie.
+Un mÃ©canisme de reconnexion automatique est configurÃ© avec un dÃ©lai de 3 secondes (`reconnectPeriod: 3000`). Lorsque la connexion est rÃ©tablie, le serveur s'abonne de nouveau au topic gÃ©nÃ©ral de tÃ©lÃ©mÃ©trie.
 
-## 3.6. Stockage des donn‚es dans MongoDB
+## 3.6. Stockage des donnÃ©es dans MongoDB
 
-MongoDB constitue la base de donn‚es du systŠme. Elle permet de stocker les informations sous forme de documents JSON-like (BSON), ce qui facilite la manipulation de donn‚es structur‚es et ‚volutives.
+MongoDB constitue la base de donnÃ©es du systÃ¨me. Elle permet de stocker les informations sous forme de documents JSON-like (BSON), ce qui facilite la manipulation de donnÃ©es structurÃ©es et Ã©volutives.
 
-Les principales collections utilis‚es sont les suivantes :
+Les principales collections utilisÃ©es sont les suivantes :
 
-- **Users** : informations des utilisateurs, r“les et ‚tat des comptes.
-- **Devices** : caract‚ristiques des dispositifs, configuration, mode de fonctionnement, ‚tat de connexion et utilisateurs autoris‚s.
-- **Telemetry** : historique des mesures de luminosit‚ et de l'‚tat des LED.
-- **Alerts** : ‚v‚nements et alertes g‚n‚r‚s par le systŠme.
-- **AuditLogs** : historique des actions effectu‚es sur l'application.
+- **Users** : informations des utilisateurs, rÃ´les et Ã©tat des comptes.
+- **Devices** : caractÃ©ristiques des dispositifs, configuration, mode de fonctionnement, Ã©tat de connexion et utilisateurs autorisÃ©s.
+- **Telemetry** : historique des mesures de luminositÃ© et de l'Ã©tat des LED.
+- **Alerts** : Ã©vÃ©nements et alertes gÃ©nÃ©rÃ©s par le systÃ¨me.
+- **AuditLogs** : historique des actions effectuÃ©es sur l'application.
 
-La collection `Telemetry` contient notamment les champs `deviceId`, `timestamp`, `source`, `luminosity` et `led`. Elle conserve ‚galement les dates de cr‚ation et de mise … jour g‚r‚es par Mongoose.
+La collection `Telemetry` contient notamment les champs `deviceId`, `timestamp`, `source`, `luminosity` et `led`. Elle conserve Ã©galement les dates de crÃ©ation et de mise Ã  jour gÃ©rÃ©es par Mongoose.
 
-## 3.7. Indexation des donn‚es de t‚l‚m‚trie
+## 3.7. Indexation des donnÃ©es de tÃ©lÃ©mÃ©trie
 
-Afin d'am‚liorer les performances des consultations, des index MongoDB sont d‚finis sur la collection `Telemetry`.
+Afin d'amÃ©liorer les performances des consultations, des index MongoDB sont dÃ©finis sur la collection `Telemetry`.
 
-Deux index sont notamment utilis‚s :
+Deux index sont notamment utilisÃ©s :
 
-- Un index sur `timestamp`, permettant d'acc‚l‚rer certaines recherches temporelles.
-- Un index compos‚ sur `{ deviceId: 1, timestamp: -1 }`, adapt‚ aux recherches des mesures d'un dispositif donn‚, tri‚es de la plus r‚cente … la plus ancienne.
+- Un index sur `timestamp`, permettant d'accÃ©lÃ©rer certaines recherches temporelles.
+- Un index composÃ© sur `{ deviceId: 1, timestamp: -1 }`, adaptÃ© aux recherches des mesures d'un dispositif donnÃ©, triÃ©es de la plus rÃ©cente Ã  la plus ancienne.
 
-Ces index correspondent aux principales op‚rations r‚alis‚es par le backend, notamment l'affichage de l'historique, le filtrage par p‚riode et la r‚cup‚ration des derniŠres mesures d'un ‚quipement.
+Ces index correspondent aux principales opÃ©rations rÃ©alisÃ©es par le backend, notamment l'affichage de l'historique, le filtrage par pÃ©riode et la rÃ©cupÃ©ration des derniÃ¨res mesures d'un Ã©quipement.
 
-## 3.8. Traitement des messages re‡us
+## 3.8. Traitement des messages reÃ§us
 
-Lorsqu'une nouvelle t‚l‚m‚trie arrive, le backend suit un processus organis‚ :
+Lorsqu'une nouvelle tÃ©lÃ©mÃ©trie arrive, le backend suit un processus organisÃ© :
 
-1. R‚ception du message MQTT et lecture de son topic.
+1. RÃ©ception du message MQTT et lecture de son topic.
 2. Conversion du contenu JSON et validation des champs.
-3. V‚rification de l'existence du dispositif correspondant dans MongoDB.
-4. Recherche de la mesure pr‚c‚dente afin de disposer du contexte n‚cessaire au traitement des alertes.
+3. VÃ©rification de l'existence du dispositif correspondant dans MongoDB.
+4. Recherche de la mesure prÃ©cÃ©dente afin de disposer du contexte nÃ©cessaire au traitement des alertes.
 5. Enregistrement de la nouvelle mesure dans la collection `Telemetry`.
-6. Mise … jour de l'‚tat de la LED, de la date de derniŠre activit‚ et de l'origine des donn‚es dans la collection `Devices`.
-7. Traitement des alertes li‚es … la luminosit‚ et … l'‚tat de connexion.
-8. V‚rification ‚ventuelle d'une commande automatique en attente.
+6. Mise Ã  jour de l'Ã©tat de la LED, de la date de derniÃ¨re activitÃ© et de l'origine des donnÃ©es dans la collection `Devices`.
+7. Traitement des alertes liÃ©es Ã  la luminositÃ© et Ã  l'Ã©tat de connexion.
+8. VÃ©rification Ã©ventuelle d'une commande automatique en attente.
 
-Ce traitement permet de maintenir une coh‚rence entre les mesures re‡ues, l'‚tat enregistr‚ des ‚quipements et les ‚v‚nements g‚n‚r‚s par le systŠme.
+Ce traitement permet de maintenir une cohÃ©rence entre les mesures reÃ§ues, l'Ã©tat enregistrÃ© des Ã©quipements et les Ã©vÃ©nements gÃ©nÃ©rÃ©s par le systÃ¨me.
 
-## 3.9. D‚tection des dispositifs hors ligne
+## 3.9. DÃ©tection des dispositifs hors ligne
 
-Le suivi de la disponibilit‚ des dispositifs repose sur la date de leur derniŠre t‚l‚m‚trie re‡ue. Le backend v‚rifie r‚guliŠrement cette information … l'aide d'un processus ex‚cut‚ toutes les 5 secondes.
+Le suivi de la disponibilitÃ© des dispositifs repose sur la date de leur derniÃ¨re tÃ©lÃ©mÃ©trie reÃ§ue. Le backend vÃ©rifie rÃ©guliÃ¨rement cette information Ã  l'aide d'un processus exÃ©cutÃ© toutes les 5 secondes.
 
-Lorsqu'un dispositif ne transmet plus de donn‚es pendant une dur‚e sup‚rieure ou ‚gale … 30 secondes, son statut passe … `offline`. Une alerte critique de type hors ligne est alors cr‚‚e.
+Lorsqu'un dispositif ne transmet plus de donnÃ©es pendant une durÃ©e supÃ©rieure ou Ã©gale Ã  30 secondes, son statut passe Ã  `offline`. Une alerte critique de type hors ligne est alors crÃ©Ã©e.
 
-A la r‚ception d'une nouvelle t‚l‚m‚trie valide, le serveur met … jour la date de derniŠre activit‚, r‚tablit le statut `online` et r‚sout l'alerte hors ligne correspondante.
+A la rÃ©ception d'une nouvelle tÃ©lÃ©mÃ©trie valide, le serveur met Ã  jour la date de derniÃ¨re activitÃ©, rÃ©tablit le statut `online` et rÃ©sout l'alerte hors ligne correspondante.
 
-Cette m‚thode permet de d‚tecter une interruption de communication mˆme si le dispositif ne transmet pas explicitement un message de d‚connexion. Elle repose donc sur la r‚gularit‚ des transmissions et sur le contr“le de leur anciennet‚.
+Cette mÃ©thode permet de dÃ©tecter une interruption de communication mÃªme si le dispositif ne transmet pas explicitement un message de dÃ©connexion. Elle repose donc sur la rÃ©gularitÃ© des transmissions et sur le contrÃ´le de leur anciennetÃ©.
 
-## 3.10. Exploitation des donn‚es collect‚es
+## 3.10. Exploitation des donnÃ©es collectÃ©es
 
-Les donn‚es stock‚es dans MongoDB ne servent pas uniquement … conserver un historique. Elles permettent ‚galement de produire des informations utiles … la supervision et … l'‚valuation du fonctionnement du systŠme.
+Les donnÃ©es stockÃ©es dans MongoDB ne servent pas uniquement Ã  conserver un historique. Elles permettent Ã©galement de produire des informations utiles Ã  la supervision et Ã  l'Ã©valuation du fonctionnement du systÃ¨me.
 
 Le backend propose notamment :
 
-- La consultation de l'historique des mesures avec des filtres par dispositif et par p‚riode.
-- Le calcul de la luminosit‚ moyenne, minimale et maximale.
-- Le comptage des ‚tats de LED allum‚e et ‚teinte.
-- L'estimation de la consommation ‚nerg‚tique et des ‚conomies potentielles … partir des mesures disponibles et de la puissance configur‚e pour chaque dispositif.
+- La consultation de l'historique des mesures avec des filtres par dispositif et par pÃ©riode.
+- Le calcul de la luminositÃ© moyenne, minimale et maximale.
+- Le comptage des Ã©tats de LED allumÃ©e et Ã©teinte.
+- L'estimation de la consommation Ã©nergÃ©tique et des Ã©conomies potentielles Ã  partir des mesures disponibles et de la puissance configurÃ©e pour chaque dispositif.
 
-L'estimation ‚nerg‚tique repose sur les intervalles entre deux mesures successives. Les intervalles trop longs, d‚passant le d‚lai de d‚tection hors ligne, sont exclus afin de limiter les estimations peu fiables. Aucune dur‚e n'est extrapol‚e avant la premiŠre mesure ou aprŠs la derniŠre.
+L'estimation Ã©nergÃ©tique repose sur les intervalles entre deux mesures successives. Les intervalles trop longs, dÃ©passant le dÃ©lai de dÃ©tection hors ligne, sont exclus afin de limiter les estimations peu fiables. Aucune durÃ©e n'est extrapolÃ©e avant la premiÃ¨re mesure ou aprÃ¨s la derniÃ¨re.
 
-La pr‚cision de ces estimations d‚pend de la disponibilit‚ de mesures suffisamment r‚guliŠres et de la connaissance de la puissance r‚elle des lampes.
+La prÃ©cision de ces estimations dÃ©pend de la disponibilitÃ© de mesures suffisamment rÃ©guliÃ¨res et de la connaissance de la puissance rÃ©elle des lampes.
 
 ## 3.11. Conclusion
 
-L'association de MQTT et de MongoDB constitue un ‚l‚ment central de l'architecture du systŠme d'‚clairage intelligent. MQTT assure les ‚changes entre les dispositifs et le backend, tandis que MongoDB garantit la conservation et l'exploitation des informations collect‚es.
+L'association de MQTT et de MongoDB constitue un Ã©lÃ©ment central de l'architecture du systÃ¨me d'Ã©clairage intelligent. MQTT assure les Ã©changes entre les dispositifs et le backend, tandis que MongoDB garantit la conservation et l'exploitation des informations collectÃ©es.
 
-Cette organisation permet de superviser les ‚quipements, de g‚rer les commandes … distance, de d‚tecter les interruptions de communication et de pr‚parer l'analyse des performances ‚nerg‚tiques. Elle fournit ainsi une base technique adapt‚e … l'‚volution du projet vers une int‚gration complŠte avec les dispositifs ESP32 physiques.
+Cette organisation permet de superviser les Ã©quipements, de gÃ©rer les commandes Ã  distance, de dÃ©tecter les interruptions de communication et de prÃ©parer l'analyse des performances Ã©nergÃ©tiques. Elle fournit ainsi une base technique adaptÃ©e Ã  l'Ã©volution du projet vers une intÃ©gration complÃ¨te avec les dispositifs ESP32 physiques.

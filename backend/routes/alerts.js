@@ -1,4 +1,4 @@
-﻿const express = require("express");
+const express = require("express");
 const mongoose = require("mongoose");
 
 const Alert = require("../models/Alert");
@@ -67,7 +67,9 @@ router.get("/", async (req, res) => {
     }
 
     if (req.query.deviceId !== undefined) {
-      const deviceId = req.query.deviceId.trim();
+      const deviceId = typeof req.query.deviceId === "string"
+        ? req.query.deviceId.trim()
+        : "";
 
       if (!deviceId) {
         return res.status(400).json({
@@ -331,7 +333,7 @@ router.put("/settings/:deviceId", requireRole("ADMIN"), async (req, res) => {
     const device = await Device.findOneAndUpdate(
       { deviceId },
       { $set: updates },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
 
     if (!device) {

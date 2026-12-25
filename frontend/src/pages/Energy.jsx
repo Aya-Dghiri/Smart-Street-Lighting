@@ -46,7 +46,7 @@ export default function Energy() {
       <section className="page-heading">
         <div>
           <h1>Energy Management</h1>
-          <span className="date-label">Suivi réel de la consommation énergétique</span>
+          <span className="date-label">Suivi estimé de la consommation énergétique</span>
         </div>
       </section>
 
@@ -58,7 +58,7 @@ export default function Energy() {
               <span className="hero-tag">SUSTAINABLE SMART LIGHTING</span>
               <h2>Économie énergétique estimée</h2>
               <div className="energy-saving-value">
-                {number(summary?.savingPercentage, 1)}%
+                {summary?.coveredHours > 0 ? `${number(summary.savingPercentage, 1)}%` : "—"}
               </div>
               <p>Comparaison avec un fonctionnement continu des LED sur les intervalles valides.</p>
             </div>
