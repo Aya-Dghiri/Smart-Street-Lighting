@@ -1,45 +1,45 @@
-# Smart Street Lighting — IoT Project
+# Smart Street Lighting — Projet IoT
 
-**Subject 15 · Team A · FST Tanger**
+**Sujet 15 · Équipe A · FST Tanger**
 
-An IoT-based smart street lighting system designed to monitor luminosity, control street lamps remotely, automate lighting, and visualize telemetry through a web dashboard.
+Système IoT d’éclairage public intelligent permettant de surveiller la luminosité, de commander les lampadaires à distance, d’automatiser l’éclairage et de visualiser la télémétrie sur un tableau de bord web.
 
-## Project Overview
+## Présentation du projet
 
-The system combines an ESP32 device, MQTT communication, a Node.js REST API, MongoDB storage, and a React web application.
+Le système associe un ESP32, la communication MQTT, une API REST Node.js, le stockage MongoDB et une application web React.
 
-It supports simulated and real sensor telemetry, remote LED control, authentication, monitoring, alerts, and energy-related analytics.
+Il prend en charge la télémétrie simulée et réelle, la commande de la LED à distance, l’authentification, la surveillance, les alertes et l’analyse de l’énergie.
 
-## Main Features
+## Fonctionnalités principales
 
-- ESP32-based street lamp control with a physical LED.
-- LDR luminosity monitoring with simulated telemetry support.
-- MQTT communication using Mosquitto.
-- Telemetry processing and storage in MongoDB.
-- REST API built with Node.js and Express.
-- React dashboard for monitoring and management.
-- JWT authentication and ADMIN / USER role-based access.
-- Password hashing with bcrypt.
-- Device status monitoring and MQTT Last Will and Testament (LWT) support.
-- Configurable automatic lighting schedules and luminosity thresholds.
-- Alert management and audit logging.
-- Telemetry statistics and energy-related analytics.
-- Postman collection for API testing.
+- Commande d’un lampadaire par ESP32 avec une LED physique.
+- Mesure de la luminosité par LDR, avec mode de télémétrie simulée.
+- Communication MQTT avec Mosquitto.
+- Traitement et stockage de la télémétrie dans MongoDB.
+- API REST développée avec Node.js et Express.
+- Tableau de bord React pour la surveillance et la gestion.
+- Authentification JWT et contrôle d’accès par rôles ADMIN / USER.
+- Hachage des mots de passe avec bcrypt.
+- Suivi de l’état des équipements et prise en charge du Last Will and Testament (LWT) MQTT.
+- Plages horaires d’éclairage automatique et seuils de luminosité configurables.
+- Gestion des alertes et journal d’audit.
+- Statistiques de télémétrie et analyse de l’énergie.
+- Collection Postman pour tester l’API.
 
-Simulated telemetry is identified by `source: "simulated"`. Real sensor telemetry uses `source: "real"`.
+La télémétrie simulée est identifiée par `source: "simulated"`. Les mesures d’un capteur réel utilisent `source: "real"`.
 
-## Technology Stack
+## Technologies utilisées
 
-| Layer | Technologies |
+| Couche | Technologies |
 |---|---|
-| Embedded / IoT | ESP32, Arduino, C++ |
-| Messaging | MQTT, Mosquitto |
+| Embarqué / IoT | ESP32, Arduino, C++ |
+| Messagerie | MQTT, Mosquitto |
 | Backend | Node.js, Express |
-| Database | MongoDB, Mongoose |
+| Base de données | MongoDB, Mongoose |
 | Frontend | React, Vite, JavaScript |
-| Authentication | JWT, bcryptjs |
-| API testing | Postman |
-| Version control | Git, GitHub |
+| Authentification | JWT, bcryptjs |
+| Tests de l’API | Postman |
+| Gestion de versions | Git, GitHub |
 
 ## Architecture
 
@@ -75,18 +75,18 @@ Simulated telemetry is identified by `source: "simulated"`. Real sensor telemetr
 |  Dashboard / Admin   |
 +----------------------+
 ```
-## Getting Started
+## Démarrage
 
-### 1. Clone the repository
+### 1. Cloner le dépôt
 
 ```bash
 git clone https://github.com/Aya-Dghiri/Smart-Street-Lighting.git
 cd Smart-Street-Lighting
 ```
 
-### Prerequisites
+### Prérequis
 
-Node.js (22 or later recommended), MongoDB, and Mosquitto listening on port 1884 with password authentication (accounts `backend_client` and `esp32_client`).
+Node.js (version 22 ou ultérieure recommandée), MongoDB et Mosquitto en écoute sur le port 1884 avec authentification par mot de passe (comptes `backend_client` et `esp32_client`).
 
 ### 2. Backend
 
@@ -96,14 +96,14 @@ npm install
 cp .env.example .env
 ```
 
-Edit `.env` (MongoDB, MQTT password, `JWT_SECRET`, administrator account; the administrator password needs at least 12 characters), then:
+Modifiez `.env` (MongoDB, mot de passe MQTT, `JWT_SECRET`, compte administrateur dont le mot de passe doit contenir au moins 12 caractères), puis :
 
 ```bash
 node scripts/seedAdmin.js
 npm start
 ```
 
-The API runs at `http://localhost:3000/api`.
+L’API est disponible à l’adresse `http://localhost:3000/api`.
 
 ### 3. Frontend
 
@@ -113,19 +113,19 @@ npm install
 npm run dev
 ```
 
-The application runs at `http://localhost:5173`.
+L’application est disponible à l’adresse `http://localhost:5173`.
 
-### 4. ESP32 Firmware
+### 4. Firmware ESP32
 
-Firmware location: `firmware/SmartStreetLighting/`. See its `README.md` to create `secrets.h` and upload the sketch.
+Emplacement du firmware : `firmware/SmartStreetLighting/`. Consultez son `README.md` pour créer `secrets.h` et téléverser le programme.
 
-## API Testing
+## Tests de l’API
 
-Postman collection: `postman/collections/Smart Street Lighting - Sujet 15 - Team A/`
+Collection Postman : `postman/collections/Smart Street Lighting - Sujet 15 - Team A/`
 
 ## Documentation
 
-Technical documentation is available in the `documentation/` directory:
+La documentation technique se trouve dans le dossier `documentation/` :
 
 - `01_Backend_Architecture.md`
 - `02_API_REST.md`
@@ -134,17 +134,17 @@ Technical documentation is available in the `documentation/` directory:
 - `05_Tests_Backend.md`
 - `06_Diagrammes_Techniques.md`
 
-## Security
+## Sécurité
 
-- Never commit `.env`, firmware secrets, passwords, or access tokens.
-- Use `.env.example` to document required environment variables.
-- Keep device credentials in ignored local files.
-- Authentication uses JWT and bcrypt password hashing.
+- Ne jamais versionner `.env`, les secrets du firmware, les mots de passe ou les jetons d’accès.
+- Utiliser `.env.example` pour documenter les variables d’environnement requises.
+- Conserver les identifiants des équipements dans des fichiers locaux ignorés par Git.
+- L’authentification repose sur JWT et le hachage des mots de passe avec bcrypt.
 
-## Repository
+## Dépôt
 
 GitHub: https://github.com/Aya-Dghiri/Smart-Street-Lighting
 
-**Project:** Subject 15 — Smart Street Lighting
-**Team:** Team A
-**Institution:** FST Tanger
+**Projet :** Sujet 15 — Smart Street Lighting
+**Équipe :** Équipe A
+**Établissement :** FST Tanger
